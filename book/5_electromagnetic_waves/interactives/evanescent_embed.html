@@ -1,0 +1,165 @@
+<iframe id="evanescent-activity" title="Critical angle and the evanescent field" style="width:100%;height:1250px;border:0" sandbox="allow-scripts" loading="lazy" srcdoc="&lt;!doctype html&gt;&lt;html lang=&quot;en&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;&gt;&lt;title&gt;Critical angle and the evanescent field&lt;/title&gt;&lt;style&gt;
+*{box-sizing:border-box}body{margin:0;padding:14px;background:white;color:#253a46;font:15px system-ui,sans-serif;line-height:1.5}
+h2{font-size:21px;margin:0 0 8px}h3{font-size:17px;margin:16px 0 6px}p{margin:8px 0}
+.controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:14px 0}
+label{display:block;font-weight:600}output{display:block;font-weight:400;font-variant-numeric:tabular-nums}
+input[type=range],select{width:100%;accent-color:#007fa8}select,button{font:inherit;color:inherit;background:white;border:1px solid #78909b;border-radius:4px;padding:6px 10px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.summary{background:#f2f7fa;padding:10px 12px;margin:12px 0;font-variant-numeric:tabular-nums}
+.legend,.hint{font-size:14px;color:#435963}.h{color:#007fa8}.v{color:#b65e22}
+.key{display:inline-block;width:20px;border-top:3px solid;vertical-align:middle;margin-right:4px}.v .key{border-top-style:dashed}
+svg.plot{display:block;width:100%;max-width:780px;height:auto;margin:0 auto;overflow:visible}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{padding:5px 9px;text-align:right;border-bottom:1px solid #d8e2e8}th:first-child,td:first-child{text-align:left}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #007fa8;outline-offset:3px}
+@media(max-width:620px){.controls{grid-template-columns:1fr}body{font-size:14px}}
+&lt;/style&gt;&lt;/head&gt;&lt;body&gt;
+&lt;h2&gt;When does the boundary stop transmitting?&lt;/h2&gt;
+&lt;p&gt;A wave arrives from the &lt;strong&gt;slow&lt;/strong&gt; medium. Move the angle and watch the vertical wavenumber
+in medium 2. While it is real the wave crosses; once it is imaginary the field there only decays.&lt;/p&gt;
+&lt;div class=&quot;controls&quot;&gt;
+&lt;label&gt;Incidence angle &amp;theta;&lt;sub&gt;i&lt;/sub&gt;&lt;output id=&quot;a-out&quot;&gt;&lt;/output&gt;
+  &lt;input id=&quot;a&quot; type=&quot;range&quot; min=&quot;0&quot; max=&quot;89&quot; step=&quot;any&quot; value=&quot;20&quot; aria-label=&quot;Incidence angle in degrees from the normal&quot;&gt;&lt;/label&gt;
+&lt;label&gt;Pair of media&lt;select id=&quot;preset&quot;&gt;
+  &lt;option value=&quot;9,3&quot;&gt;wet clay into dry sand: 9 into 3&lt;/option&gt;
+  &lt;option value=&quot;25,9&quot;&gt;wet clay into moist loam: 25 into 9&lt;/option&gt;
+  &lt;option value=&quot;80,1&quot;&gt;fresh water into air: 80 into 1&lt;/option&gt;
+  &lt;option value=&quot;3,9&quot;&gt;dry sand into wet clay: 3 into 9 (fast into slow)&lt;/option&gt;
+&lt;/select&gt;&lt;/label&gt;
+&lt;/div&gt;
+&lt;div class=&quot;actions&quot;&gt;&lt;button id=&quot;to-c&quot; type=&quot;button&quot;&gt;Go to the critical angle&lt;/button&gt;&lt;button id=&quot;reset&quot; type=&quot;button&quot;&gt;Reset&lt;/button&gt;&lt;/div&gt;
+&lt;svg id=&quot;geo&quot; class=&quot;plot&quot; role=&quot;img&quot; aria-label=&quot;Side view of the boundary with the incident and reflected rays and the field in medium two&quot;&gt;&lt;/svg&gt;
+&lt;div class=&quot;summary&quot; aria-live=&quot;polite&quot;&gt;&lt;div id=&quot;line1&quot;&gt;&lt;/div&gt;&lt;div id=&quot;line2&quot;&gt;&lt;/div&gt;&lt;/div&gt;
+&lt;h3&gt;Reflection against angle&lt;/h3&gt;
+&lt;p class=&quot;legend&quot;&gt;&lt;span class=&quot;h&quot;&gt;&lt;span class=&quot;key&quot;&gt;&lt;/span&gt;|r| for H polarization&lt;/span&gt; &amp;middot;
+&lt;span class=&quot;v&quot;&gt;&lt;span class=&quot;key&quot;&gt;&lt;/span&gt;|r| for V polarization&lt;/span&gt;. The dotted line is your angle, the dashed one the critical angle.&lt;/p&gt;
+&lt;svg id=&quot;curves&quot; class=&quot;plot&quot; role=&quot;img&quot; aria-label=&quot;Magnitude of the reflection coefficient against incidence angle for both polarizations&quot;&gt;&lt;/svg&gt;
+&lt;table aria-label=&quot;What the boundary does at the chosen angle&quot;&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;Quantity&lt;/th&gt;&lt;th&gt;H&lt;/th&gt;&lt;th&gt;V&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;
+&lt;tbody&gt;&lt;tr&gt;&lt;th&gt;|r|&lt;/th&gt;&lt;td id=&quot;rh&quot;&gt;&lt;/td&gt;&lt;td id=&quot;rv&quot;&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;th&gt;phase of r [deg]&lt;/th&gt;&lt;td id=&quot;ph&quot;&gt;&lt;/td&gt;&lt;td id=&quot;pv&quot;&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;th&gt;transmitted power&lt;/th&gt;&lt;td id=&quot;th&quot;&gt;&lt;/td&gt;&lt;td id=&quot;tv&quot;&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/tbody&gt;&lt;/table&gt;
+&lt;p class=&quot;hint&quot;&gt;Past the critical angle both polarizations reflect everything, and they differ only in phase.
+The field in medium 2 is largest exactly there, and it carries no time-averaged power across the boundary.&lt;/p&gt;
+&lt;script&gt;
+const $=s=&gt;document.querySelector(s);
+let n1=3, n2=Math.sqrt(3);
+const C=(re,im)=&gt;({re,im});
+const cmul=(a,b)=&gt;C(a.re*b.re-a.im*b.im, a.re*b.im+a.im*b.re);
+const cadd=(a,b)=&gt;C(a.re+b.re,a.im+b.im), csub=(a,b)=&gt;C(a.re-b.re,a.im-b.im);
+const cdiv=(a,b)=&gt;{const d=b.re*b.re+b.im*b.im;return C((a.re*b.re+a.im*b.im)/d,(a.im*b.re-a.re*b.im)/d);};
+const cabs=a=&gt;Math.hypot(a.re,a.im), carg=a=&gt;Math.atan2(a.im,a.re)*180/Math.PI;
+const rmul=(s,a)=&gt;C(s*a.re,s*a.im);
+
+function coefs(thDeg){
+  const th=thDeg*Math.PI/180, c1=Math.cos(th), s=n1*Math.sin(th)/n2;
+  // cos(theta_t); beyond the critical angle the root that decays is -i*sqrt(s^2-1)
+  const c2 = (s&lt;=1) ? C(Math.sqrt(1-s*s),0) : C(0,-Math.sqrt(s*s-1));
+  const rH = cdiv(csub(rmul(n1*c1,C(1,0)), rmul(n2,c2)), cadd(rmul(n1*c1,C(1,0)), rmul(n2,c2)));
+  const rV = cdiv(csub(rmul(n1,c2), C(n2*c1,0)), cadd(rmul(n1,c2), C(n2*c1,0)));
+  const kappa = (s&lt;=1)?0:2*Math.PI*n2*Math.sqrt(s*s-1);     // per free-space wavelength
+  return {rH,rV,c2,s,kappa,c1};
+}
+const thetaC=()=&gt; n2&lt;n1 ? Math.asin(n2/n1)*180/Math.PI : NaN;
+// transmitted power fraction, from Re(kz2)/Re(kz1) and |1+r|^2 in the H case
+function powerT(thDeg,r,pol){
+  const k=coefs(thDeg); if(k.s&gt;1) return 0;
+  const t=cabs(cadd(C(1,0),r));
+  return pol===&#x27;H&#x27; ? (n2*k.c2.re)/(n1*k.c1)*t*t : 1-cabs(r)*cabs(r);
+}
+
+const NS=&#x27;http://www.w3.org/2000/svg&#x27;;
+function el(p,t,at){const e=document.createElementNS(NS,t);for(const k in at)e.setAttribute(k,at[k]);p.appendChild(e);return e;}
+function clear(s){while(s.firstChild)s.removeChild(s.firstChild);}
+
+function drawGeo(thDeg){
+  const svg=$(&#x27;#geo&#x27;), W=720,H=330; clear(svg);
+  svg.setAttribute(&#x27;viewBox&#x27;,`0 0 ${W} ${H}`);
+  const yI=150;                                   // the boundary
+  el(svg,&#x27;rect&#x27;,{x:0,y:0,width:W,height:yI,fill:&#x27;#c9b79c&#x27;});
+  el(svg,&#x27;rect&#x27;,{x:0,y:yI,width:W,height:H-yI,fill:&#x27;#ead9b7&#x27;});
+  el(svg,&#x27;line&#x27;,{x1:0,y1:yI,x2:W,y2:yI,stroke:&#x27;#253a46&#x27;,&#x27;stroke-width&#x27;:2});
+  const x0=300;
+  el(svg,&#x27;line&#x27;,{x1:x0,y1:10,x2:x0,y2:H-6,stroke:&#x27;#8aa0ab&#x27;,&#x27;stroke-dasharray&#x27;:&#x27;5 4&#x27;});
+  const th=thDeg*Math.PI/180, Lr=135;
+  const xi=x0-Lr*Math.sin(th), yi=yI-Lr*Math.cos(th);
+  el(svg,&#x27;line&#x27;,{x1:xi,y1:yi,x2:x0,y2:yI,stroke:&#x27;#007fa8&#x27;,&#x27;stroke-width&#x27;:3,&#x27;marker-end&#x27;:&#x27;url(#ar)&#x27;});
+  el(svg,&#x27;line&#x27;,{x1:x0,y1:yI,x2:x0+Lr*Math.sin(th),y2:yI-Lr*Math.cos(th),stroke:&#x27;#007fa8&#x27;,&#x27;stroke-width&#x27;:3,&#x27;marker-end&#x27;:&#x27;url(#ar)&#x27;});
+  const k=coefs(thDeg);
+  if(k.s&lt;=1){                                     // a real transmitted ray
+    const tht=Math.asin(Math.min(1,k.s));
+    el(svg,&#x27;line&#x27;,{x1:x0,y1:yI,x2:x0+150*Math.sin(tht),y2:yI+150*Math.cos(tht),
+                   stroke:&#x27;#b65e22&#x27;,&#x27;stroke-width&#x27;:3,&#x27;marker-end&#x27;:&#x27;url(#ar2)&#x27;});
+    el(svg,&#x27;text&#x27;,{x:x0+150*Math.sin(tht)+8,y:yI+150*Math.cos(tht),fill:&#x27;#b65e22&#x27;,&#x27;font-size&#x27;:13}).textContent
+      =`transmitted, θₜ = ${(tht*180/Math.PI).toFixed(1)}°`;
+  }else{                                          // the evanescent tail, to scale
+    const perLam=110;                             // pixels per free-space wavelength
+    const d=k.kappa&gt;0?1/k.kappa:9;                // 1/e depth in wavelengths
+    let p=&#x27;&#x27;; for(let i=0;i&lt;=80;i++){const z=i/80*1.6; p+=(i?&#x27;L&#x27;:&#x27;M&#x27;)+(x0+60+95*Math.exp(-k.kappa*z))+&#x27;,&#x27;+(yI+z*perLam);}
+    el(svg,&#x27;path&#x27;,{d:p,stroke:&#x27;#b65e22&#x27;,&#x27;stroke-width&#x27;:3,fill:&#x27;none&#x27;});
+    el(svg,&#x27;line&#x27;,{x1:x0+60,y1:yI,x2:x0+60,y2:yI+1.6*perLam,stroke:&#x27;#b65e22&#x27;,&#x27;stroke-width&#x27;:1,opacity:0.5});
+    el(svg,&#x27;line&#x27;,{x1:x0+60,y1:yI+d*perLam,x2:x0+155,y2:yI+d*perLam,stroke:&#x27;#b65e22&#x27;,&#x27;stroke-dasharray&#x27;:&#x27;4 3&#x27;});
+    el(svg,&#x27;text&#x27;,{x:x0+162,y:yI+d*perLam+4,fill:&#x27;#b65e22&#x27;,&#x27;font-size&#x27;:13}).textContent
+      =`1/e at ${d.toFixed(3)} free-space wavelengths`;
+    el(svg,&#x27;text&#x27;,{x:x0+60,y:yI+1.6*perLam+16,fill:&#x27;#b65e22&#x27;,&#x27;font-size&#x27;:13}).textContent=&#x27;no net power crosses&#x27;;
+  }
+  el(svg,&#x27;text&#x27;,{x:10,y:22,&#x27;font-size&#x27;:14}).textContent=`medium 1, εᵣ = ${(n1*n1).toFixed(3).replace(/\.?0+$/,&#x27;&#x27;)}`;
+  el(svg,&#x27;text&#x27;,{x:10,y:H-10,&#x27;font-size&#x27;:14}).textContent=`medium 2, εᵣ = ${(n2*n2).toFixed(3).replace(/\.?0+$/,&#x27;&#x27;)}`;
+  el(svg,&#x27;text&#x27;,{x:xi-4,y:yi-8,fill:&#x27;#007fa8&#x27;,&#x27;font-size&#x27;:13,&#x27;text-anchor&#x27;:&#x27;end&#x27;}).textContent=&#x27;incident&#x27;;
+  const defs=el(svg,&#x27;defs&#x27;,{});
+  for(const [id,col] of [[&#x27;ar&#x27;,&#x27;#007fa8&#x27;],[&#x27;ar2&#x27;,&#x27;#b65e22&#x27;]]){
+    const m=el(defs,&#x27;marker&#x27;,{id,viewBox:&#x27;0 0 10 10&#x27;,refX:9,refY:5,markerWidth:6,markerHeight:6,orient:&#x27;auto-start-reverse&#x27;});
+    el(m,&#x27;path&#x27;,{d:&#x27;M0,0 L10,5 L0,10 z&#x27;,fill:col});
+  }
+}
+
+function drawCurves(thDeg){
+  const svg=$(&#x27;#curves&#x27;), W=720,H=260,L=56,B=36,T=12,R=14; clear(svg);
+  svg.setAttribute(&#x27;viewBox&#x27;,`0 0 ${W} ${H}`);
+  const X=a=&gt;L+(a/90)*(W-L-R), Y=v=&gt;H-B-v*(H-B-T);
+  el(svg,&#x27;line&#x27;,{x1:L,y1:H-B,x2:W-R,y2:H-B,stroke:&#x27;#253a46&#x27;});
+  el(svg,&#x27;line&#x27;,{x1:L,y1:T,x2:L,y2:H-B,stroke:&#x27;#253a46&#x27;});
+  for(let v=0;v&lt;=1.0001;v+=0.25){
+    el(svg,&#x27;line&#x27;,{x1:L,y1:Y(v),x2:W-R,y2:Y(v),stroke:&#x27;#e3eaee&#x27;});
+    el(svg,&#x27;text&#x27;,{x:L-8,y:Y(v)+4,&#x27;text-anchor&#x27;:&#x27;end&#x27;,&#x27;font-size&#x27;:12}).textContent=v.toFixed(2);
+  }
+  for(let a=0;a&lt;=90;a+=15){
+    el(svg,&#x27;text&#x27;,{x:X(a),y:H-B+18,&#x27;text-anchor&#x27;:&#x27;middle&#x27;,&#x27;font-size&#x27;:12}).textContent=a;
+  }
+  el(svg,&#x27;text&#x27;,{x:(L+W)/2,y:H-4,&#x27;text-anchor&#x27;:&#x27;middle&#x27;,&#x27;font-size&#x27;:13}).textContent=&#x27;incidence angle [degrees]&#x27;;
+  let ph=&#x27;&#x27;,pv=&#x27;&#x27;;
+  for(let i=0;i&lt;=360;i++){const a=i/4, k=coefs(a);
+    ph+=(i?&#x27;L&#x27;:&#x27;M&#x27;)+X(a)+&#x27;,&#x27;+Y(cabs(k.rH)); pv+=(i?&#x27;L&#x27;:&#x27;M&#x27;)+X(a)+&#x27;,&#x27;+Y(cabs(k.rV));}
+  el(svg,&#x27;path&#x27;,{d:ph,stroke:&#x27;#007fa8&#x27;,&#x27;stroke-width&#x27;:2.5,fill:&#x27;none&#x27;});
+  el(svg,&#x27;path&#x27;,{d:pv,stroke:&#x27;#b65e22&#x27;,&#x27;stroke-width&#x27;:2.5,fill:&#x27;none&#x27;,&#x27;stroke-dasharray&#x27;:&#x27;7 4&#x27;});
+  const tc=thetaC();
+  if(!isNaN(tc)) el(svg,&#x27;line&#x27;,{x1:X(tc),y1:T,x2:X(tc),y2:H-B,stroke:&#x27;#253a46&#x27;,&#x27;stroke-dasharray&#x27;:&#x27;6 4&#x27;});
+  el(svg,&#x27;line&#x27;,{x1:X(thDeg),y1:T,x2:X(thDeg),y2:H-B,stroke:&#x27;#5a6a72&#x27;,&#x27;stroke-dasharray&#x27;:&#x27;2 3&#x27;});
+}
+
+function update(){
+  const a=parseFloat($(&#x27;#a&#x27;).value);
+  $(&#x27;#a-out&#x27;).textContent=a.toFixed(1)+&#x27;°&#x27;;
+  const k=coefs(a), tc=thetaC();
+  drawGeo(a); drawCurves(a);
+  $(&#x27;#rh&#x27;).textContent=cabs(k.rH).toFixed(4); $(&#x27;#rv&#x27;).textContent=cabs(k.rV).toFixed(4);
+  $(&#x27;#ph&#x27;).textContent=carg(k.rH).toFixed(1);  $(&#x27;#pv&#x27;).textContent=carg(k.rV).toFixed(1);
+  $(&#x27;#th&#x27;).textContent=powerT(a,k.rH,&#x27;H&#x27;).toFixed(4); $(&#x27;#tv&#x27;).textContent=(1-cabs(k.rV)**2).toFixed(4);
+  $(&#x27;#line1&#x27;).textContent = isNaN(tc)
+    ? &#x27;Medium 2 is the faster one here, so there is no critical angle: every angle transmits.&#x27;
+    : `Critical angle ${tc.toFixed(2)}°. ` + (a&gt;tc
+        ? `k₂ cannot match kₓ, so k_z₂ = −j·${(k.kappa/(2*Math.PI)).toFixed(3)}·(2π/λ₀): the field decays.`
+        : `k_z₂ is real, cosθₜ = ${k.c2.re.toFixed(4)}: the wave crosses.`);
+  $(&#x27;#line2&#x27;).textContent = (!isNaN(tc)&amp;&amp;a&gt;tc)
+    ? `Field at the boundary |1 + r| = ${cabs(cadd(C(1,0),k.rH)).toFixed(3)} times the incident amplitude, and the transmitted power is exactly zero.`
+    : `Field at the boundary |1 + r| = ${cabs(cadd(C(1,0),k.rH)).toFixed(3)} times the incident amplitude.`;
+}
+$(&#x27;#a&#x27;).addEventListener(&#x27;input&#x27;,update);
+$(&#x27;#preset&#x27;).addEventListener(&#x27;change&#x27;,e=&gt;{const [a,b]=e.target.value.split(&#x27;,&#x27;).map(Number);
+  n1=Math.sqrt(a); n2=Math.sqrt(b); update();});
+$(&#x27;#to-c&#x27;).addEventListener(&#x27;click&#x27;,()=&gt;{const tc=thetaC(); if(!isNaN(tc)){$(&#x27;#a&#x27;).value=Math.min(89,tc+0.4); update();}});
+$(&#x27;#reset&#x27;).addEventListener(&#x27;click&#x27;,()=&gt;{$(&#x27;#preset&#x27;).value=&#x27;9,3&#x27;;n1=3;n2=Math.sqrt(3);$(&#x27;#a&#x27;).value=20;update();});
+window.addEventListener(&#x27;resize&#x27;,update); update();
+function reportHeight(){parent.postMessage({type:&#x27;evanescent-height&#x27;,height:Math.ceil(document.body.getBoundingClientRect().height)+4},&#x27;*&#x27;);}
+new ResizeObserver(reportHeight).observe(document.body); reportHeight();
+&lt;/script&gt;&lt;/body&gt;&lt;/html&gt;"></iframe>
+<script>(function(){const f=document.getElementById('evanescent-activity');window.addEventListener('message',function(e){if(e.source===f.contentWindow&&e.data&&e.data.type==='evanescent-height'&&Number.isFinite(e.data.height)){f.style.height=Math.max(500,Math.min(4000,e.data.height))+'px';}});})();</script>
