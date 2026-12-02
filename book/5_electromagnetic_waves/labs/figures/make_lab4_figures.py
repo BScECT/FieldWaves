@@ -85,27 +85,39 @@ def layer():
 
 
 def probe():
-    fig, ax = plt.subplots(figsize=(7.4, 2.9))
-    ax.add_patch(plt.Rectangle((-1.0, 0.0), 7.2, 2.6, fc=CLAY, ec="none"))
-    ax.plot([-1.0, 6.2], [0, 0], color="k", lw=1.3)
-    ax.text(5.9, 2.35, "soil", fontsize=11, ha="right")
+    fig, ax = plt.subplots(figsize=(7.4, 3.0))
+    ax.add_patch(plt.Rectangle((-4.2, 0.0), 10.8, 3.1, fc=CLAY, ec="none"))
+    ax.plot([-4.2, 6.6], [0, 0], color="k", lw=1.3)
+    ax.text(6.5, 2.92, r"soil: $\epsilon$, $\sigma$, $\mu_0$", fontsize=11, ha="right")
 
-    ax.plot([-4.6, 0.0], [-0.9, -0.9], color="k", lw=3.2)
-    ax.plot([-4.6, 0.0], [-0.45, -0.45], color="k", lw=3.2)
-    ax.text(-3.5, -1.15, r"50 $\Omega$ cable", fontsize=10)
-    ax.add_patch(plt.Rectangle((-5.4, -1.1), 0.8, 0.8, fc="white", ec="k", lw=1.2))
-    ax.text(-5.0, -0.7, "step", fontsize=9, ha="center", va="center")
-    ax.text(0.15, -1.15, "junction", fontsize=10)
+    # generator and feed, above the ground
+    ax.add_patch(plt.Rectangle((-4.1, -1.30), 1.0, 0.85, fc="white", ec="k", lw=1.2))
+    ax.text(-3.6, -0.875, "step", fontsize=9.5, ha="center", va="center")
+    ax.text(-3.6, -1.42, r"$Z_s$", fontsize=12, ha="center", va="bottom")
+    ax.plot([-3.1, 0.0], [-1.05, -1.05], color="k", lw=3.0)
+    ax.plot([-3.1, 0.0], [-0.65, -0.65], color="k", lw=3.0)
+    ax.text(-2.9, -1.42, r"measure $V(z=0,t)$ here", fontsize=10, va="bottom")
 
-    for z in (0.55, 1.75):
-        ax.plot([0.2, 4.4], [z, z], color="#7a7f83", lw=5, solid_capstyle="round")
-    ax.plot([0.0, 0.2], [-0.9, 0.55], color="k", lw=1.4)
-    ax.plot([0.0, 0.2], [-0.45, 1.75], color="k", lw=1.4)
-    ax.annotate("", (0.2, 2.3), (4.4, 2.3), arrowprops=dict(arrowstyle="<|-|>", color="k"))
-    ax.text(2.2, 2.25, r"$L$", fontsize=12, ha="center")
-    ax.text(4.6, 1.15, "open\nend", fontsize=10, va="center")
-    ax.text(2.3, 1.2, r"$Z_p=Z_{0,\mathrm{air}}/\sqrt{\epsilon_r}$", fontsize=11, ha="center")
-    _down(ax, (-5.6, 6.2), (-1.4, 2.6))
+    # the rods
+    ax.plot([0.0, 0.2], [-1.05, 0.90], color="k", lw=1.4)
+    ax.plot([0.0, 0.2], [-0.65, 2.10], color="k", lw=1.4)
+    for z in (0.90, 2.10):
+        ax.plot([0.2, 4.4], [z, z], color="#7a7f83", lw=5.5, solid_capstyle="round")
+    ax.annotate("", (0.2, 0.52), (4.4, 0.52), arrowprops=dict(arrowstyle="<|-|>", color="k"))
+    ax.text(2.3, 0.46, r"$L$", fontsize=12.5, ha="center", va="bottom")
+    ax.annotate("", (0.95, 0.90), (0.95, 2.10), arrowprops=dict(arrowstyle="<|-|>", color=GREY))
+    ax.text(0.80, 1.50, r"$d$", fontsize=12, color=GREY, va="center", ha="right")
+    ax.annotate("", (3.3, 2.17), (3.3, 2.56), arrowprops=dict(arrowstyle="-|>", color=GREY))
+    ax.text(3.42, 2.60, r"radius $a$", fontsize=10, color=GREY, va="center")
+    ax.text(2.75, 1.50, r"$Z_0=\sqrt{\dfrac{j\omega\mu}{\sigma+j\omega\epsilon}}\;\dfrac{\ln(d/a)}{\pi}$",
+            fontsize=11.5, ha="center", va="center")
+
+    # the two ends that reflect
+    ax.plot([0.2, 0.2], [0.55, 2.45], color=BLUE, lw=1.2, ls=(0, (4, 3)))
+    ax.text(0.33, 2.62, r"$r_s$ at $z=0$", fontsize=11, color=BLUE, va="center")
+    ax.plot([4.4, 4.4], [0.55, 2.45], color=RED, lw=1.2, ls=(0, (4, 3)))
+    ax.text(4.58, 1.50, "open end" + "\n" + r"$r_L=+1$", fontsize=11, color=RED, va="center")
+    _down(ax, (-4.2, 6.6), (-1.75, 3.1))
     fig.tight_layout(pad=0.2); fig.savefig("lab4_probe.svg"); plt.close(fig)
 
 

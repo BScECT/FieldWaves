@@ -19,14 +19,14 @@ mystnb:
 :::{admonition} Computer lab
 :class: note
 
-Five tasks in plain NumPy. `fwtools` only draws, and every slider runs in the browser.
+Six tasks in plain NumPy. `fwtools` only draws, and every slider runs in the browser.
 :::
 
 ## Learning objectives
 
 - When a boundary stops transmitting, and what is left on the far side of it.
 - Why a thin layer can be invisible, or brighter than a thick one.
-- How two wires pushed into the ground measure its water and its salt.
+- How two wires pushed into the ground measure the water in it and the salt in it.
 
 ---
 
@@ -449,144 +449,213 @@ Below tuning the echo keeps shrinking but its shape stops changing. A radar cann
 
 ## Part 3 — A two-conductor line as a soil instrument
 
-Two parallel rods pushed into the ground are a transmission line whose dielectric is the soil. {doc}`../02_03_transmission_lines` gives a line the two numbers that matter, $L'$ and $C'$, from the geometry and the material between the conductors. For a probe this runs backwards: the geometry is known, so the measurement returns the material.
+Two parallel rods pushed into the ground are a transmission line whose dielectric is the soil, and Part 2 has already done most of the work. A step sent down the rods reflects at the far end, comes back, reflects again at the generator and goes round once more. That is the same bounce series as the layer, with the two ends of the line in place of the two interfaces.
 
-Three facts set the whole instrument. Writing $g$ for the geometry factor of the rod pair,
+{doc}`../06_00_transmission_line` gives the line two numbers, and they divide the problem cleanly:
 
-$$ C'=\epsilon g,\qquad G'=\sigma g,\qquad L'=\mu_0/g,\qquad g=\frac{\eta_0}{Z_{0,\mathrm{air}}} , $$
+$$
+\gamma=\sqrt{j\omega\mu(\sigma+j\omega\epsilon)},
+\qquad
+Z_0=\sqrt{\frac{j\omega\mu}{\sigma+j\omega\epsilon}}\;\frac{\ln(d/a)}{\pi}.
+$$
 
-because the capacitance and the conductance of the same rod pair solve the same Laplace problem. The first gives the speed, $v=1/\sqrt{L'C'}=c/\sqrt{\epsilon_r}$, so a round trip along the rods times the permittivity. The second gives the resistance the open-ended probe presents once everything has settled, $R=1/(G'L)$, so the final level of the trace times the conductivity.
+The square roots carry the soil. The factor $\ln(d/a)/\pi$ carries the probe, and it is the only place the geometry appears. At the open far end $r_L=+1$; at the generator the returning wave meets $r_s=(Z_s-Z_0)/(Z_s+Z_0)$. For a unit step the measured voltage is then a staircase whose treads are one round trip $2L/c$ wide and whose risers shrink by $r_sr_L\exp(-\sqrt{\mu/\epsilon}\,\sigma L)$ each time.
 
 ```{figure} figures/lab4_probe.svg
 :name: fig-lab4-probe
-:width: 92%
+:width: 95%
 
-The model of this part. A step is launched down a 50 Ω cable into a probe of length $L$ whose rods are open at the far end. The trace shows the junction, then the echo from the open end, then a level set by the soil conductivity.
+The model of this part. A generator of impedance $Z_s$ launches a step into a probe of length $L$, made of two rods of radius $a$ a distance $d$ apart, open at the far end. Everything the soil does enters through $\gamma$ and $Z_0$; everything the probe does enters through $\ln(d/a)/\pi$.
 ```
 
-### Task 5 — read the soil off the trace
+Move the sliders before you write any code. Watch what the conductivity does to the risers and what the permittivity does to the treads, and find the setting at which the multiples disappear altogether.
 
-**Predict** before running. The probe is 0.20 m long. In dry sand ($\epsilon_r\approx4$) and in saturated clay ($\epsilon_r\approx25$), how long does the step take to reach the open end and return? Which way does the echo move as the soil wets? And if the soil conducts, where does the energy go that used to come back?
-
-```{code-cell} ipython3
-L_probe, Z0_air, Z_cable, t_launch = 0.20, 200.0, 50.0, 2e-9     # [m], [ohm], [ohm], [s]
-
-# --- given: the probe, as a lossy transmission line. No physics for you here,
-# --- this is the instrument. It returns the voltage seen back at the cable --
-def tdr_trace(er, sigma, nt=1 << 16, dt=5e-12, trise=150e-12):
-    g = eta0/Z0_air                                   # geometry factor of the rod pair
-    f = np.fft.rfftfreq(nt, dt); w = 2*np.pi*f
-    Lp, Cp, Gp = mu_0/g, er*epsilon_0*g, sigma*g      # per unit length
-    gam = np.sqrt(1j*w*Lp*(Gp + 1j*w*Cp) + 0j)
-    gam = np.where(gam.real < 0, -gam, gam)
-    Zp = np.sqrt(1j*w*Lp/(Gp + 1j*w*Cp) + 0j)
-    with np.errstate(divide="ignore", invalid="ignore"):
-        Zin = Zp/np.tanh(gam*L_probe)                 # open-ended line
-    Zin[0] = 1.0/(sigma*g*L_probe)                    # the DC limit, 1/(G'L)
-    rho = (Zin - Z_cable)/(Zin + Z_cable)
-    t = np.arange(nt)*dt
-    step = 0.5*(1 + np.tanh((t - t_launch)/(trise/2)))
-    dstep = np.gradient(step, dt)
-    return t, step + np.cumsum(np.fft.irfft(np.fft.rfft(dstep)*rho, nt))*dt
-
-def pick_open_end(t, v):
-    """Time of the steepest rise after the launch: the echo from the open end [s]."""
-    m = (t > t_launch + 0.3e-9) & (t < t_launch + 40e-9)
-    return t[m][np.argmax(np.gradient(v, t)[m])] - t_launch
-
-def topp(er):
-    """Topp's 1980 calibration: volumetric water content from permittivity [-]."""
-    return -5.3e-2 + 2.92e-2*er - 5.5e-4*er**2 + 4.3e-6*er**3
-
-# Task 5 -- two blanks.
-def apparent_permittivity(t_round, L):
-    """Relative permittivity from the round-trip time along a probe of length L."""
-    return ___
-
-def conductivity(R, L, Z0a):
-    """Bulk soil conductivity [S/m] from the probe resistance R = 1/(G'L),
-    with G' = sigma*g and g = eta0/Z0_air."""
-    return ___
-
-# --- given: four soils, and what the instrument reports --------------------
-soils = {"dry sand":       (4.0,  0.002),
-         "moist loam":     (9.0,  0.005),
-         "wet loam":       (16.0, 0.010),
-         "saturated clay": (25.0, 0.020)}
-
-traces, picks = {}, {}
-for name, (er_s, sig_s) in soils.items():
-    t_s, v_s = tdr_trace(er_s, sig_s)
-    traces[name] = v_s[:int(30e-9/5e-12)]
-    picks[name] = pick_open_end(t_s, v_s)
-t_show = np.arange(int(30e-9/5e-12))*5e-12
-
-fw.show_records(t_show*1e9, traces, t_label="time [ns]", y_label="voltage on the cable [V]",
-                log_t=False, peaks={k: ((t_launch + picks[k])*1e9, 1.0) for k in traces},
-                title="One step, four soils. The circle marks the echo from the open end")
-
-print(f"{'soil':<16}{'t_round [ns]':>13}{'epsilon_r':>11}{'water [-]':>11}"
-      f"{'V_inf [V]':>11}{'sigma [S/m]':>13}")
-for name, (er_s, sig_s) in soils.items():
-    t_s, v_s = tdr_trace(er_s, sig_s)
-    Ka = apparent_permittivity(picks[name], L_probe)
-    V_inf = v_s[int(140e-9/5e-12)]
-    R_probe = Z_cable*V_inf/(2 - V_inf)               # rho_inf = V_inf - 1
-    print(f"{name:<16}{picks[name]*1e9:>13.3f}{Ka:>11.2f}{topp(Ka):>11.3f}"
-          f"{V_inf:>11.3f}{conductivity(R_probe, L_probe, Z0_air):>13.4f}")
-
-_er, _sig = 16.0, 0.010
-_t, _v = tdr_trace(_er, _sig)
-_Vinf = _v[int(140e-9/5e-12)]
-fw.check_scalar("the permittivity you read back, against the soil that made the trace",
-                apparent_permittivity(pick_open_end(_t, _v), L_probe), _er, rtol=0.01)
-fw.check_scalar("the conductivity you read back, against the soil that made the trace",
-                conductivity(Z_cable*_Vinf/(2 - _Vinf), L_probe, Z0_air), _sig, rtol=0.01,
-                unit=" S/m")
+```{raw} html
+:file: ../interactives/tdr_line_embed.html
 ```
 
-Now break it. A saline soil conducts, and a conducting probe returns less and less from its far end.
+### Task 5 — build the line
+
+**Predict** before running. A shorted line is a dead short at zero frequency. As the frequency rises, at what length in wavelengths does the generator stop seeing a short and start seeing an open circuit? And what does a matched line look like from the input, at every frequency at once?
 
 ```{code-cell} ipython3
-# --- given: the same wet loam, made saline ---------------------------------
-salty = {}
-for sig_s in (0.001, 0.010, 0.050, 0.100, 0.300):
-    _, v_s = tdr_trace(16.0, sig_s)
-    salty[f"sigma = {sig_s:g} S/m"] = v_s[:int(30e-9/5e-12)]
-fw.show_records(t_show*1e9, salty, t_label="time [ns]", y_label="voltage on the cable [V]",
-                log_t=False, title="Conductivity eats the echo, but not the travel time")
+d_wire, a_wire, L_probe, Z_s = 0.03, 0.001, 0.30, 50.0    # [m], [m], [m], [ohm]
+G_geom = np.log(d_wire/a_wire)/np.pi                      # ln(d/a)/pi, dimensionless
 
-print(f"{'sigma [S/m]':>12}{'step at the open end [V]':>26}{'permittivity read back':>24}")
-for sig_s in (0.001, 0.010, 0.050, 0.100, 0.300):
-    t_s, v_s = tdr_trace(16.0, sig_s)
-    i0, i1 = int((t_launch + 0.6e-9)/5e-12), int((t_launch + 5.9e-9)/5e-12)
-    print(f"{sig_s:>12.3f}{v_s[i1] - v_s[i0]:>26.3f}"
-          f"{apparent_permittivity(pick_open_end(t_s, v_s), L_probe):>24.2f}")
-print("\nthe soil is the same wet loam in every row: epsilon_r = 16")
+# Task 5 -- two blanks. Both are one line, straight from the two formulas above.
+def gamma(w, er, sigma):
+    """Propagation constant of the filled line [1/m]. w is omega, not frequency."""
+    return ___
+
+def Z0(w, er, sigma):
+    """Characteristic impedance of the rod pair [ohm]."""
+    return ___
+
+# --- given: the three calibration loads of the chapter, across frequency ----
+f = np.logspace(6, 9.6, 600)                              # 1 MHz to 4 GHz
+er_soil, sigma_soil = 6.0, 2e-3                           # the chapter's example
+g, z0 = gamma(2*np.pi*f, er_soil, sigma_soil), Z0(2*np.pi*f, er_soil, sigma_soil)
+
+loads = {"short circuit, $r_L=-1$": z0*np.tanh(g*L_probe),
+         "open circuit, $r_L=+1$":  z0/np.tanh(g*L_probe),
+         "matched, $r_L=0$":        z0}
+fw.show_records(f/1e6, {k: np.log10(np.abs(v)) for k, v in loads.items()},
+                t_label="frequency [MHz]", y_label=r"$\log_{10}|Z_{in}|$  [ohm]", log_t=True,
+                title="The three loads a TDR is calibrated against")
+
+print(f"Z_0 at 1 GHz        = {Z0(2*np.pi*1e9, er_soil, sigma_soil).real:7.1f} ohm")
+print(f"wave speed on line  = {2*np.pi*1e9/gamma(2*np.pi*1e9, er_soil, sigma_soil).imag/1e8:7.3f} x 1e8 m/s")
+print(f"one round trip      = {2*L_probe*np.sqrt(er_soil)/c*1e9:7.3f} ns")
+
+fw.check_scalar("Z_0 at 1 GHz, against sqrt(mu/eps) x ln(d/a)/pi",
+                Z0(2*np.pi*1e9, er_soil, sigma_soil).real,
+                np.sqrt(mu_0/(er_soil*epsilon_0))*G_geom, rtol=0.01, unit=" ohm")
+fw.check_scalar("the speed read off gamma at 1 GHz, against c/sqrt(er)",
+                2*np.pi*1e9/gamma(2*np.pi*1e9, er_soil, sigma_soil).imag,
+                c/np.sqrt(er_soil), rtol=0.01, unit=" m/s")
 ```
 
 :::{admonition} Solution — Task 5
 :class: dropdown
 
 ```python
-def apparent_permittivity(t_round, L):
-    return (c*t_round/(2*L))**2         # v = c/sqrt(er) and t_round = 2L/v
+def gamma(w, er, sigma):
+    return np.sqrt(1j*w*mu_0*(sigma + 1j*w*er*epsilon_0))        # eq:em-tline-gamma
 
-def conductivity(R, L, Z0a):
-    return Z0a/(eta0*L*R)               # R = 1/(sigma*g*L) with g = eta0/Z0a
+def Z0(w, er, sigma):
+    return np.sqrt(1j*w*mu_0/(sigma + 1j*w*er*epsilon_0))*G_geom  # eq:em-tline-z0-wires
 ```
+
+`np.sqrt` of a complex argument returns the root with a non-negative real part, which is exactly the condition $\Re(\gamma)\ge0$ the chapter imposes. Nothing else selects it for you.
 :::
 
-:::{admonition} The same line, read twice
+### Task 6 — read the soil off the staircase
+
+The staircase is built for you from the transient series. Your job is the inversion: run it backwards and recover the soil that produced it.
+
+Three measurements live in three different places on one trace. The **tread width** is a two-way travel time, so it gives $\epsilon_r$. The **riser ratio** is the attenuation of one round trip, so with $\epsilon_r$ already known it gives $\sigma$. The **first level** is $Z_0/(Z_0+Z_s)$, which is a third, independent route to $\epsilon_r$.
+
+**Predict** before running. If the soil wets, do the treads get wider or narrower? If it turns saline, which of the two changes, and which stays put?
+
+```{code-cell} ipython3
+# --- given: the staircase of eq:em-tline-transient, for a unit step ---------
+def staircase(t, er, sigma, L=L_probe, Zs=Z_s, rL=1.0, nmax=40):
+    """V(z=0,t) measured at the input of an open-ended probe [V]."""
+    eta = np.sqrt(mu_0/(er*epsilon_0))                     # intrinsic impedance of the soil
+    z0, c_line = eta*G_geom, c/np.sqrt(er)
+    rs, T, dec = (Zs - z0)/(Zs + z0), 2*L/c_line, np.exp(-eta*sigma*L)
+    v = np.where(t >= 0, 1.0, 0.0)
+    for m in range(nmax):                                  # one term per round trip
+        v = v + (1 + rs)*rL*(rs*rL)**m*dec**(m + 1)*np.where(t >= (m + 1)*T, 1.0, 0.0)
+    return z0/(z0 + Zs)*v
+
+def read_treads(t, v):
+    """What an instrument picks off the trace: the time and size of each riser."""
+    j = np.flatnonzero(np.abs(np.diff(v)) > 1e-9) + 1
+    return t[j], v[j] - v[j - 1]
+
+def source_reflection(er, L=L_probe, Zs=Z_s):
+    """r_s, which the instrument knows: Z_s is its own, Z_0 follows from er."""
+    z0 = np.sqrt(mu_0/(er*epsilon_0))*G_geom
+    return (Zs - z0)/(Zs + z0)
+
+def topp(er):
+    """Topp's 1980 calibration: volumetric water content from permittivity [-]."""
+    return -5.3e-2 + 2.92e-2*er - 5.5e-4*er**2 + 4.3e-6*er**3
+
+# Task 6 -- two blanks.
+def permittivity_from_tread(T_round, L):
+    """Relative permittivity from the width of one tread [-]. One tread is 2L/c_line."""
+    return ___
+
+def conductivity_from_ratio(ratio, er, L, rs, rL):
+    """Conductivity [S/m] from the ratio of two successive risers. That ratio is
+    r_s*r_L*exp(-sqrt(mu/eps)*sigma*L), and everything but sigma is already known."""
+    return ___
+
+# --- given: four soils, and what the instrument makes of each one -----------
+t = np.linspace(-1e-9, 60e-9, 200001)
+soils = {"dry sand":       (4.0,  0.002),
+         "moist loam":     (9.0,  0.005),
+         "wet loam":       (16.0, 0.010),
+         "saturated clay": (25.0, 0.020)}
+
+traces = {name: staircase(t, er_t, sg_t) for name, (er_t, sg_t) in soils.items()}
+fw.show_records(t*1e9, traces, t_label="time after the step [ns]", log_t=False,
+                y_label="voltage at the input [V]",
+                title="One step, four soils. Wider treads mean wetter ground")
+
+print(f"{'soil':<16}{'tread [ns]':>11}{'er read':>9}{'er true':>9}"
+      f"{'sigma read':>12}{'sigma true':>12}{'water [-]':>11}")
+for name, (er_t, sg_t) in soils.items():
+    t_jump, riser = read_treads(t, traces[name])
+    er_read = permittivity_from_tread(t_jump[1] - t_jump[0], L_probe)
+    sg_read = conductivity_from_ratio(riser[2]/riser[1], er_read, L_probe,
+                                      source_reflection(er_read), 1.0)
+    print(f"{name:<16}{(t_jump[1] - t_jump[0])*1e9:>11.3f}{er_read:>9.2f}{er_t:>9.1f}"
+          f"{sg_read:>12.4f}{sg_t:>12.4f}{topp(er_read):>11.3f}")
+
+_t, _r = read_treads(t, traces["wet loam"])
+_er = permittivity_from_tread(_t[1] - _t[0], L_probe)
+fw.check_scalar("the permittivity you read back, against the soil that made the trace",
+                _er, 16.0, rtol=0.01)
+fw.check_scalar("the conductivity you read back, against the soil that made the trace",
+                conductivity_from_ratio(_r[2]/_r[1], _er, L_probe,
+                                        source_reflection(_er), 1.0),
+                0.010, rtol=0.01, unit=" S/m")
+```
+
+Now find out where the staircase stops being true. Every step of its derivation assumed $\omega\epsilon\gg\sigma$, which let the impedances stay real and each bounce keep its shape. The cell below drops that assumption and solves the same line exactly, with $Z_{\mathrm{in}}=Z_0\coth(\gamma L)$ and your own `gamma` and `Z0`.
+
+```{code-cell} ipython3
+# --- given: the same probe with no approximation at all --------------------
+def tdr_exact(er, sigma, nt=1 << 16, dt=2e-12, t0=2e-9, L=L_probe, Zs=Z_s):
+    """Z_in = Z_0 coth(gamma L), driven by a step. Returns (t - t0, V) [s], [V]."""
+    w = 2*np.pi*np.fft.rfftfreq(nt, dt)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        Zin = Z0(w, er, sigma)/np.tanh(gamma(w, er, sigma)*L)
+    Zin[0] = G_geom/(sigma*L)                              # at DC the line is a resistor
+    tt = np.arange(nt)*dt
+    step = 0.5*(1 + np.tanh((tt - t0)/(5*dt)))             # a step with a 10 ps edge
+    dv = np.fft.irfft(np.fft.rfft(np.gradient(step, dt))*(Zin/(Zin + Zs)), nt)
+    return tt - t0, np.cumsum(dv)*dt
+
+for sigma_try in (0.002, 0.020, 0.100):
+    t_e, v_e = tdr_exact(er_soil, sigma_try)
+    m = (t_e >= -1e-9) & (t_e <= 40e-9)
+    fw.show_records(t_e[m]*1e9, {"staircase of the series": staircase(t_e[m], er_soil, sigma_try),
+                                 "exact, $Z_0\\coth(\\gamma L)$": v_e[m]},
+                    t_label="time after the step [ns]", y_label="voltage at the input [V]",
+                    log_t=False, title=f"$\\epsilon_r$ = {er_soil:g}, $\\sigma$ = {sigma_try:g} S/m."
+                                       f"  Loss tangent at 500 MHz: "
+                                       f"{sigma_try/(2*np.pi*500e6*er_soil*epsilon_0):.3f}")
+```
+
+:::{admonition} Solution — Task 6
+:class: dropdown
+
+```python
+def permittivity_from_tread(T_round, L):
+    return (c*T_round/(2*L))**2         # one tread is 2L/c_line with c_line = c/sqrt(er)
+
+def conductivity_from_ratio(ratio, er, L, rs, rL):
+    decay = ratio/(rs*rL)               # strip the two reflections off the ratio
+    return -np.log(decay)*np.sqrt(er*epsilon_0/mu_0)/L
+```
+
+The second one is the first-order perturbation $\gamma\approx j\omega/c+\tfrac12\sqrt{\mu/\epsilon}\,\sigma$ read backwards. Note the order the instrument has to work in: $\epsilon_r$ first, because without it there is no $Z_0$, hence no $r_s$, hence no way to separate the two reflections from the attenuation.
+:::
+
+:::{admonition} The same line, read twice, and the price of the approximation
 :class: important dropdown
 
-One trace carries two independent measurements, and they come from different parts of it. The **early** part is a travel time, so it reports $\epsilon_r$ and through Topp's calibration the water content: 0.055 in the dry sand, 0.400 in the saturated clay. The **late** part is a resistance, so it reports $\sigma$. Both inversions here return the soil that made the trace to better than one per cent, because both are exact consequences of $C'=\epsilon g$ and $G'=\sigma g$ with the same $g$.
+**Both inversions return the soil exactly.** All four rows recover $\epsilon_r$ and $\sigma$ to within 0.1 per cent, because both are exact consequences of the same $\gamma$ and $Z_0$, with the same geometry factor $\ln(d/a)/\pi$ appearing in each. That is the whole idea of a TDR soil probe, and the reason one costs rather less than a laboratory. Water has $\epsilon_r\approx80$ against 3 to 5 for dry minerals, so a few per cent of water by volume moves the tread width measurably, and Topp's calibration is close to the same curve for most mineral soils. Here it runs from 0.055 in the dry sand to 0.400 in the saturated clay.
 
-That is the whole idea of a TDR soil probe, and the reason one costs rather less than a laboratory. Water has $\epsilon_r\approx80$ against 3 to 5 for dry minerals, so a few per cent of water by volume moves the round-trip time measurably, and the calibration is close to the same curve for most mineral soils.
+**The two measurements are independent, and they sit in different parts of the trace.** The treads are a timing; the risers are an amplitude. Salt does not move the treads and water does not set the risers, which is why one probe and one step give two numbers rather than one ambiguous one.
 
-Conductivity attacks the measurement from the other end. At $\sigma=0.001$ S/m the echo from the open end is a clean $+0.97$ V step. At 0.05 S/m it is $+0.12$ V, and by 0.1 S/m it has turned over and gone negative, because a salty probe is a resistor rather than an open circuit.
+**The staircase is an approximation, and the last cell shows its price.** At $\sigma=0.002$ S/m the loss tangent at 500 MHz is 0.012, the series and the exact solution lie on top of each other, and the treads are flat. At 0.02 S/m the loss tangent is 0.12: the exact trace now sags across each tread, because $Z_0$ has become complex and every bounce is a smeared edge rather than a step. At 0.1 S/m the loss tangent is 0.6, the series predicts a trace that barely moves while the exact one falls to 0.42 V, and the staircase has stopped describing the instrument at all. The chapter says this in one sentence: for $\sigma\ne0$ there is no explicit time-domain description, and what we used instead was the high-frequency limit of one.
 
-Watch what that does to the permittivity, which stays at 16.0 and then jumps to nonsense. Nothing changed in the soil. What failed is the picking rule: `pick_open_end` looks for the steepest **rise**, and once the echo is a fall there is no rise to find, so it reports some later feature instead. Every field instrument carries a rule like that one, and it is worth knowing the conditions under which it stops meaning what it says. A probe for saline soil picks the inflection rather than the rise, or abandons the open end and uses a shorted one.
+That limit is a real design constraint. A TDR for saline soil either raises its frequency, shortens its probe, or gives up the open end and calibrates against a short instead.
 :::
 
 ---
@@ -598,7 +667,7 @@ A single boundary does not always transmit. Past $\theta_c=35.3^\circ$ the verti
 
 A second boundary turns one echo into two, and the two-way time measured in periods decides what you see. A quarter-wave crust of sand over clay cancels its own echo, 0.667 down to 0.111, which is a matching layer. A sand lens in clay does the opposite and rings loudest at 0.29 m, forty per cent above a single interface. Both came out of the same four lines of code, with nothing changed but $\epsilon_r$ of the third medium.
 
-A two-conductor line put into the ground reads the ground. The round trip gives $\epsilon_r$ and the water content; the level the trace settles to gives $\sigma$. The same geometry factor $g$ appears in both, which is why one probe and one trace are enough.
+A two-conductor line put into the ground reads the ground, and it is the layer of Part 2 again, with the generator and the open end in place of the two interfaces. The tread width gives $\epsilon_r$ and through it the water content, 0.055 in dry sand against 0.400 in saturated clay. The riser ratio gives $\sigma$. Both inversions return the soil that made the trace to better than 0.1 per cent, because the same $\gamma$, $Z_0$ and geometry factor $\ln(d/a)/\pi$ stand behind both. The honest caveat came last: the staircase itself is the $\omega\epsilon\gg\sigma$ limit, and by $\sigma=0.1$ S/m it no longer describes the instrument.
 :::
 
 :::{admonition} Run this lab on your own machine

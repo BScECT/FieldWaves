@@ -1,0 +1,195 @@
+<iframe id="tdrline-activity" title="The two-conductor line and its staircase" style="width:100%;height:1500px;border:0" sandbox="allow-scripts" loading="lazy" srcdoc="&lt;!doctype html&gt;&lt;html lang=&quot;en&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;&gt;&lt;title&gt;The two-conductor line and its staircase&lt;/title&gt;&lt;style&gt;
+*{box-sizing:border-box}body{margin:0;padding:14px;background:white;color:#253a46;font:15px system-ui,sans-serif;line-height:1.5}
+h2{font-size:21px;margin:0 0 8px}h3{font-size:17px;margin:18px 0 6px}p{margin:8px 0}
+.controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 14px;margin:14px 0}
+label{display:block;font-weight:600}output{display:block;font-weight:400;font-variant-numeric:tabular-nums}
+input[type=range],select{width:100%;accent-color:#007fa8}
+select,button{font:inherit;color:inherit;background:white;border:1px solid #78909b;border-radius:4px;padding:6px 10px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.summary{background:#f2f7fa;padding:10px 12px;margin:12px 0;font-variant-numeric:tabular-nums}
+.legend,.hint{font-size:14px;color:#435963}
+.down{color:#007fa8}.up{color:#b65e22}
+.key{display:inline-block;width:20px;border-top:3px solid;vertical-align:middle;margin-right:4px}
+svg.plot{display:block;width:100%;max-width:760px;height:auto;margin:0 auto;overflow:visible}
+table{width:100%;max-width:760px;margin:0 auto;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{padding:5px 9px;text-align:right;border-bottom:1px solid #d8e2e8}th:first-child,td:first-child{text-align:left}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #007fa8;outline-offset:3px}
+@media(max-width:680px){.controls{grid-template-columns:1fr 1fr}body{font-size:14px}}
+&lt;/style&gt;&lt;/head&gt;&lt;body&gt;
+&lt;h2&gt;One step in, a staircase back&lt;/h2&gt;
+&lt;p&gt;A unit step is launched into a two-wire line of length &lt;em&gt;L&lt;/em&gt; buried in soil. It reflects at the far
+end with &lt;span class=&quot;up&quot;&gt;r&lt;sub&gt;L&lt;/sub&gt;&lt;/span&gt;, returns, reflects again at the generator with
+&lt;span class=&quot;down&quot;&gt;r&lt;sub&gt;s&lt;/sub&gt;&lt;/span&gt;, and keeps going. Every round trip adds one tread to the voltage
+measured at the input.&lt;/p&gt;
+
+&lt;div class=&quot;controls&quot;&gt;
+&lt;label&gt;Soil permittivity &amp;epsilon;&lt;sub&gt;r&lt;/sub&gt;&lt;output id=&quot;er-out&quot;&gt;&lt;/output&gt;
+  &lt;input id=&quot;er&quot; type=&quot;range&quot; min=&quot;1&quot; max=&quot;40&quot; step=&quot;0.5&quot; value=&quot;6&quot; aria-label=&quot;Relative permittivity of the soil&quot;&gt;&lt;/label&gt;
+&lt;label&gt;Soil conductivity &amp;sigma; [S/m]&lt;output id=&quot;sg-out&quot;&gt;&lt;/output&gt;
+  &lt;input id=&quot;sg&quot; type=&quot;range&quot; min=&quot;0&quot; max=&quot;100&quot; step=&quot;1&quot; value=&quot;2&quot; aria-label=&quot;Soil conductivity in siemens per metre&quot;&gt;&lt;/label&gt;
+&lt;label&gt;Line length L [m]&lt;output id=&quot;L-out&quot;&gt;&lt;/output&gt;
+  &lt;input id=&quot;L&quot; type=&quot;range&quot; min=&quot;0.05&quot; max=&quot;1&quot; step=&quot;0.01&quot; value=&quot;0.3&quot; aria-label=&quot;Length of the line in metres&quot;&gt;&lt;/label&gt;
+&lt;label&gt;Source impedance Z&lt;sub&gt;s&lt;/sub&gt; [&amp;Omega;]&lt;output id=&quot;zs-out&quot;&gt;&lt;/output&gt;
+  &lt;input id=&quot;zs&quot; type=&quot;range&quot; min=&quot;10&quot; max=&quot;400&quot; step=&quot;1&quot; value=&quot;50&quot; aria-label=&quot;Source impedance in ohms&quot;&gt;&lt;/label&gt;
+&lt;label&gt;Load at z = L&lt;select id=&quot;load&quot;&gt;
+  &lt;option value=&quot;open&quot;&gt;open circuit, r_L = +1&lt;/option&gt;
+  &lt;option value=&quot;short&quot;&gt;short circuit, r_L = &amp;minus;1&lt;/option&gt;
+  &lt;option value=&quot;match&quot;&gt;matched, Z_L = Z_0, r_L = 0&lt;/option&gt;
+  &lt;option value=&quot;100&quot;&gt;resistor, Z_L = 100 &amp;Omega;&lt;/option&gt;
+&lt;/select&gt;&lt;/label&gt;
+&lt;label&gt;Wire geometry&lt;select id=&quot;geo&quot;&gt;
+  &lt;option value=&quot;0.03,0.001&quot;&gt;d = 30 mm, a = 1 mm&lt;/option&gt;
+  &lt;option value=&quot;0.05,0.001&quot;&gt;d = 50 mm, a = 1 mm&lt;/option&gt;
+  &lt;option value=&quot;0.02,0.002&quot;&gt;d = 20 mm, a = 2 mm&lt;/option&gt;
+&lt;/select&gt;&lt;/label&gt;
+&lt;/div&gt;
+&lt;div class=&quot;actions&quot;&gt;
+  &lt;button id=&quot;match-src&quot; type=&quot;button&quot;&gt;Match the generator to the line&lt;/button&gt;
+  &lt;button id=&quot;evert&quot; type=&quot;button&quot;&gt;The chapter&#x27;s example&lt;/button&gt;
+  &lt;button id=&quot;reset&quot; type=&quot;button&quot;&gt;Reset&lt;/button&gt;
+&lt;/div&gt;
+
+&lt;div class=&quot;summary&quot; aria-live=&quot;polite&quot;&gt;&lt;div id=&quot;line1&quot;&gt;&lt;/div&gt;&lt;div id=&quot;line2&quot;&gt;&lt;/div&gt;&lt;/div&gt;
+
+&lt;h3&gt;Where each tread comes from&lt;/h3&gt;
+&lt;p class=&quot;legend&quot;&gt;&lt;span class=&quot;down&quot;&gt;&lt;span class=&quot;key&quot;&gt;&lt;/span&gt;travelling towards the load&lt;/span&gt; &amp;middot;
+&lt;span class=&quot;up&quot;&gt;&lt;span class=&quot;key&quot;&gt;&lt;/span&gt;travelling back to the generator&lt;/span&gt;. Time runs downwards, and each
+number is the wave amplitude in volts where that leg arrives.&lt;/p&gt;
+&lt;svg id=&quot;bounce&quot; class=&quot;plot&quot; role=&quot;img&quot; aria-label=&quot;Bounce diagram of the line, position across and time downwards, showing the wave zig-zagging between the generator and the load&quot;&gt;&lt;/svg&gt;
+
+&lt;h3&gt;What the instrument records&lt;/h3&gt;
+&lt;svg id=&quot;stair&quot; class=&quot;plot&quot; role=&quot;img&quot; aria-label=&quot;Voltage measured at the input of the line against time, a staircase of treads one round trip wide&quot;&gt;&lt;/svg&gt;
+&lt;table aria-label=&quot;The first few treads&quot;&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;after&lt;/th&gt;&lt;th&gt;riser [V]&lt;/th&gt;&lt;th&gt;level [V]&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody id=&quot;rows&quot;&gt;&lt;/tbody&gt;&lt;/table&gt;
+&lt;p class=&quot;hint&quot;&gt;Press &lt;em&gt;Match the generator to the line&lt;/em&gt;: with r&lt;sub&gt;s&lt;/sub&gt; = 0 nothing returns from the
+generator, every multiple vanishes and the staircase collapses to a single step. That is the matched load of the
+chapter, applied at the other end of the line.&lt;/p&gt;
+&lt;script&gt;
+const $=s=&gt;document.querySelector(s);
+const EPS0=8.8541878128e-12, MU0=4*Math.PI*1e-7, C0=299792458;
+const DOWN=&#x27;#007fa8&#x27;, UP=&#x27;#b65e22&#x27;, GREY=&#x27;#5a6a72&#x27;, INK=&#x27;#253a46&#x27;;
+const NS=&#x27;http://www.w3.org/2000/svg&#x27;;
+function el(p,n,a){const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e;}
+function txt(p,x,y,s,a){const t=el(p,&#x27;text&#x27;,Object.assign({x:x,y:y,fill:INK,&#x27;font-size&#x27;:12},a||{}));t.textContent=s;return t;}
+function clear(s){while(s.firstChild)s.removeChild(s.firstChild);}
+
+function params(){
+  const er=parseFloat($(&#x27;#er&#x27;).value), sg=parseFloat($(&#x27;#sg&#x27;).value)/1000,
+        L=parseFloat($(&#x27;#L&#x27;).value),  Zs=parseFloat($(&#x27;#zs&#x27;).value);
+  const [d,a]=$(&#x27;#geo&#x27;).value.split(&#x27;,&#x27;).map(Number);
+  const G=Math.log(d/a)/Math.PI;
+  const eta=Math.sqrt(MU0/(er*EPS0));
+  const Z0=eta*G, cl=C0/Math.sqrt(er), T=2*L/cl;
+  const rs=(Zs-Z0)/(Zs+Z0);
+  const sel=$(&#x27;#load&#x27;).value;
+  const rL = sel===&#x27;open&#x27; ? 1 : sel===&#x27;short&#x27; ? -1 : sel===&#x27;match&#x27; ? 0 : (100-Z0)/(100+Z0);
+  const dec=Math.exp(-eta*sg*L);
+  return {er,sg,L,Zs,G,Z0,cl,T,rs,rL,dec,V0:Z0/(Z0+Zs),eta};
+}
+function levels(p,n){
+  const out=[p.V0]; let s=0;
+  for(let m=0;m&lt;n;m++){ s+=(1+p.rs)*p.rL*Math.pow(p.rs*p.rL,m)*Math.pow(p.dec,m+1); out.push(p.V0*(1+s)); }
+  return out;
+}
+
+function drawBounce(p){
+  const svg=$(&#x27;#bounce&#x27;), W=760, H=400, Lm=112, R=112, T0=26, B=30;
+  svg.setAttribute(&#x27;viewBox&#x27;,`0 0 ${W} ${H}`); clear(svg);
+  const N=5, X=z=&gt;Lm+(W-Lm-R)*z, Y=t=&gt;T0+(H-T0-B)*t/N;
+  el(svg,&#x27;line&#x27;,{x1:X(0),y1:T0,x2:X(0),y2:H-B,stroke:INK,&#x27;stroke-width&#x27;:1.8});
+  el(svg,&#x27;line&#x27;,{x1:X(1),y1:T0,x2:X(1),y2:H-B,stroke:INK,&#x27;stroke-width&#x27;:1.8});
+  txt(svg,X(0),T0-9,&#x27;generator  z = 0&#x27;,{&#x27;text-anchor&#x27;:&#x27;middle&#x27;,&#x27;font-size&#x27;:12.5});
+  txt(svg,X(1),T0-9,&#x27;load  z = L&#x27;,{&#x27;text-anchor&#x27;:&#x27;middle&#x27;,&#x27;font-size&#x27;:12.5});
+  for(let k=0;k&lt;=N;k++){
+    el(svg,&#x27;line&#x27;,{x1:X(0),y1:Y(k),x2:X(1),y2:Y(k),stroke:&#x27;#e9f0f4&#x27;,&#x27;stroke-width&#x27;:1});
+    txt(svg,16,Y(k)+4,(k*p.T*1e9).toFixed(1),{fill:GREY,&#x27;font-size&#x27;:11});
+  }
+  txt(svg,16,T0-9,&#x27;t [ns]&#x27;,{fill:GREY,&#x27;font-size&#x27;:11});
+  const sq=Math.sqrt(p.dec);
+  let amp=p.V0;
+  for(let m=0;m&lt;N;m++){
+    if(Math.abs(amp)&lt;2e-4){txt(svg,X(0.5),Y(m+0.3),&#x27;nothing left&#x27;,{fill:GREY,&#x27;font-size&#x27;:11.5,&#x27;text-anchor&#x27;:&#x27;middle&#x27;});break;}
+    const wdown=Math.max(1,2.8*Math.min(1,Math.abs(amp)/p.V0));
+    el(svg,&#x27;line&#x27;,{x1:X(0),y1:Y(m),x2:X(1),y2:Y(m+0.5),stroke:DOWN,&#x27;stroke-width&#x27;:wdown});
+    const atLoad=amp*sq;
+    txt(svg,W-R+8,Y(m+0.5)+4,(atLoad&gt;=0?&#x27;+&#x27;:&#x27;&#x27;)+atLoad.toFixed(3),{fill:DOWN,&#x27;font-size&#x27;:11.5});
+    if(Math.abs(p.rL)&lt;1e-9){
+      txt(svg,W-R+8,Y(m+0.5)+19,&#x27;absorbed, rₗ = 0&#x27;,{fill:GREY,&#x27;font-size&#x27;:11});break;}
+    const back=atLoad*p.rL*sq;
+    el(svg,&#x27;line&#x27;,{x1:X(1),y1:Y(m+0.5),x2:X(0),y2:Y(m+1),stroke:UP,&#x27;stroke-width&#x27;:
+                   Math.max(1,2.8*Math.min(1,Math.abs(back)/p.V0))});
+    txt(svg,Lm-8,Y(m+1)+4,(back&gt;=0?&#x27;+&#x27;:&#x27;&#x27;)+back.toFixed(3),{fill:UP,&#x27;font-size&#x27;:11.5,&#x27;text-anchor&#x27;:&#x27;end&#x27;});
+    if(m===0){
+      txt(svg,W-R+8,Y(0.5)+19,&#x27;× rₗ&#x27;,{fill:UP,&#x27;font-size&#x27;:11});
+      txt(svg,Lm-8,Y(1)+19,&#x27;× rₛ&#x27;,{fill:DOWN,&#x27;font-size&#x27;:11,&#x27;text-anchor&#x27;:&#x27;end&#x27;});
+    }
+    amp=back*p.rs;
+  }
+}
+
+function drawStair(p){
+  const svg=$(&#x27;#stair&#x27;), W=760, H=270, Lm=62, R=86, T0=16, B=40;
+  svg.setAttribute(&#x27;viewBox&#x27;,`0 0 ${W} ${H}`); clear(svg);
+  const N=8, lv=levels(p,N);
+  let lo=Math.min(...lv), hi=Math.max(...lv);
+  const pad=Math.max(0.04,(hi-lo)*0.18); lo-=pad; hi+=pad;
+  const X=t=&gt;Lm+(W-Lm-R)*t/N, Y=v=&gt;T0+(H-T0-B)*(hi-v)/(hi-lo);
+  el(svg,&#x27;line&#x27;,{x1:Lm,y1:H-B,x2:W-R,y2:H-B,stroke:INK});
+  el(svg,&#x27;line&#x27;,{x1:Lm,y1:T0,x2:Lm,y2:H-B,stroke:INK});
+  for(let k=0;k&lt;=N;k++){
+    el(svg,&#x27;line&#x27;,{x1:X(k),y1:H-B,x2:X(k),y2:H-B+5,stroke:INK});
+    txt(svg,X(k),H-B+18,(k*p.T*1e9).toFixed(1),{&#x27;text-anchor&#x27;:&#x27;middle&#x27;,fill:GREY,&#x27;font-size&#x27;:11});
+  }
+  txt(svg,(Lm+W-R)/2,H-6,&#x27;time after the step [ns]&#x27;,{&#x27;text-anchor&#x27;:&#x27;middle&#x27;,fill:GREY,&#x27;font-size&#x27;:12.5});
+  for(let i=0;i&lt;=4;i++){
+    const v=lo+(hi-lo)*i/4;
+    el(svg,&#x27;line&#x27;,{x1:Lm-5,y1:Y(v),x2:Lm,y2:Y(v),stroke:INK});
+    txt(svg,Lm-9,Y(v)+4,v.toFixed(2),{&#x27;text-anchor&#x27;:&#x27;end&#x27;,fill:GREY,&#x27;font-size&#x27;:11});
+  }
+  txt(svg,16,(T0+H-B)/2,&#x27;V(z = 0, t)  [V]&#x27;,{&#x27;text-anchor&#x27;:&#x27;middle&#x27;,fill:GREY,&#x27;font-size&#x27;:12.5,
+      transform:`rotate(-90 16 ${(T0+H-B)/2})`});
+  const vinf=p.V0*(1+(1+p.rs)*p.rL*p.dec/(1-p.rs*p.rL*p.dec));
+  if(isFinite(vinf)&amp;&amp;vinf&gt;lo&amp;&amp;vinf&lt;hi){
+    el(svg,&#x27;line&#x27;,{x1:Lm,y1:Y(vinf),x2:W-R,y2:Y(vinf),stroke:&#x27;#EC6842&#x27;,&#x27;stroke-width&#x27;:1,&#x27;stroke-dasharray&#x27;:&#x27;2 3&#x27;});
+    txt(svg,W-R+6,Y(vinf)+4,vinf.toFixed(3)+&#x27; V&#x27;,{fill:&#x27;#EC6842&#x27;,&#x27;font-size&#x27;:11});
+  }
+  let d=&#x27;M&#x27;+X(0)+&#x27;,&#x27;+(H-B)+&#x27;L&#x27;+X(0)+&#x27;,&#x27;+Y(lv[0]);
+  for(let k=1;k&lt;=N;k++) d+=&#x27;L&#x27;+X(k)+&#x27;,&#x27;+Y(lv[k-1])+&#x27;L&#x27;+X(k)+&#x27;,&#x27;+Y(lv[k]);
+  d+=&#x27;L&#x27;+X(N)+&#x27;,&#x27;+Y(lv[N]);
+  el(svg,&#x27;path&#x27;,{d:d,stroke:DOWN,&#x27;stroke-width&#x27;:2.6,fill:&#x27;none&#x27;,&#x27;stroke-linejoin&#x27;:&#x27;round&#x27;});
+  const rows=$(&#x27;#rows&#x27;); rows.innerHTML=&#x27;&#x27;;
+  for(let k=1;k&lt;=5;k++){
+    const tr=document.createElement(&#x27;tr&#x27;);
+    tr.innerHTML=`&lt;th&gt;${k} round trip${k&gt;1?&#x27;s&#x27;:&#x27;&#x27;}, ${(k*p.T*1e9).toFixed(2)} ns&lt;/th&gt;`+
+      `&lt;td&gt;${(lv[k]-lv[k-1]&gt;=0?&#x27;+&#x27;:&#x27;&#x27;)+(lv[k]-lv[k-1]).toFixed(4)}&lt;/td&gt;&lt;td&gt;${lv[k].toFixed(4)}&lt;/td&gt;`;
+    rows.appendChild(tr);
+  }
+}
+
+function update(){
+  const p=params();
+  $(&#x27;#er-out&#x27;).textContent=p.er.toFixed(1);
+  $(&#x27;#sg-out&#x27;).textContent=p.sg.toFixed(3);
+  $(&#x27;#L-out&#x27;).textContent=p.L.toFixed(2);
+  $(&#x27;#zs-out&#x27;).textContent=p.Zs.toFixed(0);
+  drawBounce(p); drawStair(p);
+  const ratio=p.rs*p.rL*p.dec;
+  $(&#x27;#line1&#x27;).textContent=`Z₀ = ${p.Z0.toFixed(1)} Ω   (η = ${p.eta.toFixed(1)} Ω × geometry ${p.G.toFixed(3)})`
+    +`   ·   2L/c = ${(p.T*1e9).toFixed(2)} ns   ·   first level Z₀/(Z₀+Zₛ) = ${p.V0.toFixed(3)} V`;
+  $(&#x27;#line2&#x27;).textContent = Math.abs(p.rL)&lt;1e-9
+    ? `rₗ = 0: the load absorbs everything, so the line never answers and one step is all you see.`
+    : Math.abs(p.rs)&lt;2e-3
+      ? `rₛ = ${p.rs.toFixed(3)}: the generator matches the line, so the first echo is also the last. One tread, one round trip, no multiples.`
+      : `rₗ = ${p.rL.toFixed(3)}, rₛ = ${p.rs.toFixed(3)}, round-trip decay ${p.dec.toFixed(3)} → each riser is ${ratio.toFixed(3)} times the one before.`;
+}
+[&#x27;er&#x27;,&#x27;sg&#x27;,&#x27;L&#x27;,&#x27;zs&#x27;].forEach(id=&gt;$(&#x27;#&#x27;+id).addEventListener(&#x27;input&#x27;,update));
+[&#x27;load&#x27;,&#x27;geo&#x27;].forEach(id=&gt;$(&#x27;#&#x27;+id).addEventListener(&#x27;change&#x27;,update));
+$(&#x27;#match-src&#x27;).addEventListener(&#x27;click&#x27;,()=&gt;{$(&#x27;#zs&#x27;).value=Math.round(params().Z0);update();});
+$(&#x27;#evert&#x27;).addEventListener(&#x27;click&#x27;,()=&gt;{$(&#x27;#er&#x27;).value=6;$(&#x27;#sg&#x27;).value=2;$(&#x27;#L&#x27;).value=0.3;
+  $(&#x27;#zs&#x27;).value=50;$(&#x27;#load&#x27;).value=&#x27;open&#x27;;$(&#x27;#geo&#x27;).value=&#x27;0.03,0.001&#x27;;update();});
+$(&#x27;#reset&#x27;).addEventListener(&#x27;click&#x27;,()=&gt;{$(&#x27;#er&#x27;).value=6;$(&#x27;#sg&#x27;).value=2;$(&#x27;#L&#x27;).value=0.3;
+  $(&#x27;#zs&#x27;).value=50;$(&#x27;#load&#x27;).value=&#x27;open&#x27;;$(&#x27;#geo&#x27;).value=&#x27;0.03,0.001&#x27;;update();});
+window.addEventListener(&#x27;resize&#x27;,update); update();
+function reportHeight(){parent.postMessage({type:&#x27;tdrline-height&#x27;,height:Math.ceil(document.body.getBoundingClientRect().height)+4},&#x27;*&#x27;);}
+new ResizeObserver(reportHeight).observe(document.body); reportHeight();
+&lt;/script&gt;&lt;/body&gt;&lt;/html&gt;"></iframe>
+<script>(function(){const f=document.getElementById('tdrline-activity');window.addEventListener('message',function(e){if(e.source===f.contentWindow&&e.data&&e.data.type==='tdrline-height'&&Number.isFinite(e.data.height)){f.style.height=Math.max(600,Math.min(4000,e.data.height))+'px';}});})();</script>
