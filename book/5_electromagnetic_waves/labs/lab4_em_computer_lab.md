@@ -474,14 +474,95 @@ Move the sliders before you write any code. Watch what the conductivity does to 
 :file: ../interactives/tdr_line_embed.html
 ```
 
+### The cross-section behind $Z_0$
+
+$\gamma$ and $Z_0$ arrived above as formulas. Both come from a picture, and the picture is worth one cell before the formulas get used.
+
+The chapter splits every field on the line into a shape that lives in the cross-section and a scalar that lives along it,
+
+$$
+\hat E_x=e_x(x,y)\,\hat V(z,\omega),\qquad
+\hat H_y=h_y(x,y)\,\hat I(z,\omega),
+$$
+
+and likewise for $\hat E_y$ and $\hat H_x$. The shapes $e$ and $h$ are the same at every $z$. The scalars $\hat V$ and $\hat I$ are what every plot in this part draws, so the two travelling quantities of the next two tasks are amplitudes riding on one fixed pattern. For two rods that pattern is $e=-\nabla\phi$ with $\phi$ a solution of {eq}`eq:em-tline-laplace`, and two line charges at $x=\pm b$ give it exactly, with $b=\sqrt{(d/2)^2-a^2}$ putting each rod surface on an equipotential. The normalisation $\int(e_xh_y-e_yh_x)\,\mathrm{d}S=1$ then fixes $Z_0$, and nothing else does.
+
+```{code-cell} ipython3
+d_wire, a_wire, L_probe, Z_s = 0.03, 0.001, 0.30, 50.0    # [m], [m], [m], [ohm]
+G_geom = np.log(d_wire/a_wire)/np.pi                      # ln(d/a)/pi, dimensionless
+er_soil, sigma_soil = 6.0, 2e-3                           # the chapter's example soil
+
+# --- given: the static cross-section, and Z_0 read off it ------------------
+def e_shape(X, Y, dd, aa):
+    """phi [-] and e = -grad(phi) [1/m] for two rods of radius aa, dd apart."""
+    b = np.sqrt((dd/2)**2 - aa**2)             # the line charges sit inside the rods
+    K = np.arccosh(dd/(2*aa))                  # fixes phi to +-1/2 on the two rods
+    rp2 = (X - b)**2 + Y**2                    # squared distance to the charge at +b
+    rm2 = (X + b)**2 + Y**2                    # squared distance to the charge at -b
+    phi = np.log(rm2/rp2)/(4*K)
+    ex = -((X + b)/rm2 - (X - b)/rp2)/(2*K)
+    ey = -(Y/rm2 - Y/rp2)/(2*K)
+    return phi, ex, ey
+
+def normalisation(dd, aa, nth=720):
+    """int |e|^2 dS over the cross-section, as the flux leaving one rod.
+
+    |e| is largest right at the rod surfaces, which a square grid cuts badly,
+    so the area integral is taken in the form the divergence theorem gives it:
+    the charge per unit length on one rod, which is C'/eps.
+    """
+    th = (np.arange(nth) + 0.5)*2*np.pi/nth
+    _, ex, ey = e_shape(dd/2 + aa*np.cos(th), aa*np.sin(th), dd, aa)
+    return np.sum(ex*np.cos(th) + ey*np.sin(th))*aa*2*np.pi/nth
+
+xg = np.linspace(-0.035, 0.035, 221)
+Xg, Yg = np.meshgrid(xg, xg, indexing="ij")
+seps = np.array([0.012, 0.020, 0.030, 0.060])             # rod separations d [m]
+
+phis, exs, eys, emags = [], [], [], []
+for dd in seps:
+    phi, ex, ey = e_shape(Xg, Yg, dd, a_wire)
+    metal = (np.hypot(Xg - dd/2, Yg) < a_wire) | (np.hypot(Xg + dd/2, Yg) < a_wire)
+    phis.append(np.where(metal, np.sign(Xg)*0.5, phi))    # each rod is an equipotential
+    exs.append(np.where(metal, np.nan, ex))                # no arrows inside the metal
+    eys.append(np.where(metal, np.nan, ey))
+    emags.append(np.where(metal, 0.0, np.hypot(ex, ey)))   # no field inside the metal
+
+fw.show_map(xg, xg, np.array(emags), seps*1e3, value_name="separation d", unit=" mm",
+            value_fmt="{:.0f}", arrows=(np.array(exs), np.array(eys)), arrow_every=14,
+            log_c=True, log_floor=3e-3, x_label="x [m]", y_label="y [m]",
+            c_label="log10 |e|, scaled to its largest value",
+            title="Where the probe is sensitive. Arrows along e, the rods are the two dark discs")
+
+eta_soil = np.sqrt(mu_0/(er_soil*epsilon_0))
+print(f"{'d [mm]':>8}{'int |e|^2 dS':>15}{'Z_0 from the field':>22}{'Z_0 from ln(d/a)/pi':>23}")
+for dd in seps:
+    N = normalisation(dd, a_wire)
+    print(f"{dd*1e3:>8.0f}{N:>15.4f}{eta_soil/N:>18.1f} ohm"
+          f"{eta_soil*np.log(dd/a_wire)/np.pi:>19.1f} ohm")
+
+# one pattern, two fields: h is e turned through 90 degrees
+hx, hy = -eys[2], exs[2]
+fw.show_map(xg, xg, np.array([phis[2], phis[2]]),
+            ["electric, across the gap", "magnetic, around the rods"],
+            value_name="field", value_fmt=lambda s: s, arrow_every=14,
+            arrows=(np.array([exs[2], hx]), np.array([eys[2], hy])),
+            zmin=-0.12, zmax=0.12, x_label="x [m]", y_label="y [m]",
+            c_label="potential phi [-], colour clipped at +-0.12",
+            title="d = 30 mm. Each rod is an equipotential, and h is e turned by 90 degrees")
+
+fw.check_scalar("Z_0 computed from the field, against sqrt(mu/eps) ln(d/a)/pi",
+                eta_soil/normalisation(d_wire, a_wire), eta_soil*G_geom,
+                rtol=0.01, unit=" ohm")
+```
+
+The field is strongest in the gap and falls away as a dipole outside it, which is why the probe reads the soil between the rods and little else. Taking the separation from 12 to 60 mm raises $Z_0$ from 121 to 200 Ω and takes the sensed volume with it. The last column is the thin-wire approximation of the third: $\ln(d/a)$ stands in for $\mathrm{arccosh}(d/2a)$, which costs 0.3 % at $d=12$ mm and nothing measurable at 30 mm.
+
 ### Task 5 — build the line
 
 **Predict** before running. A shorted line is a dead short at zero frequency. As the frequency rises, at what length in wavelengths does the generator stop seeing a short and start seeing an open circuit? And what does a matched line look like from the input, at every frequency at once?
 
 ```{code-cell} ipython3
-d_wire, a_wire, L_probe, Z_s = 0.03, 0.001, 0.30, 50.0    # [m], [m], [m], [ohm]
-G_geom = np.log(d_wire/a_wire)/np.pi                      # ln(d/a)/pi, dimensionless
-
 # Task 5 -- two blanks. Both are one line, straight from the two formulas above.
 def gamma(w, er, sigma):
     """Propagation constant of the filled line [1/m]. w is omega, not frequency."""
@@ -493,7 +574,6 @@ def Z0(w, er, sigma):
 
 # --- given: the three calibration loads of the chapter, across frequency ----
 f = np.logspace(6, 9.6, 600)                              # 1 MHz to 4 GHz
-er_soil, sigma_soil = 6.0, 2e-3                           # the chapter's example
 g, z0 = gamma(2*np.pi*f, er_soil, sigma_soil), Z0(2*np.pi*f, er_soil, sigma_soil)
 
 loads = {"short circuit, $r_L=-1$": z0*np.tanh(g*L_probe),
@@ -528,6 +608,61 @@ def Z0(w, er, sigma):
 
 `np.sqrt` of a complex argument returns the root with a non-negative real part, which is exactly the condition $\Re(\gamma)\ge0$ the chapter imposes. Nothing else selects it for you.
 :::
+
+### What the staircase is a slice of
+
+Task 5 read the line in the frequency domain. The instrument works in time, and in time the two scalars of the cross-section become two travelling waves. The cell below sums the same bounces as {eq}`eq:em-tline-transient` but keeps $z$ as well as $t$,
+
+$$
+V(z,t)=V_0\sum_{m=0}^{\infty}(r_sr_L)^m\left[
+e^{-\alpha(2mL+z)}u\!\left(t-\frac{2mL+z}{c_{\text{line}}}\right)
++r_L\,e^{-\alpha(2(m+1)L-z)}u\!\left(t-\frac{2(m+1)L-z}{c_{\text{line}}}\right)\right],
+$$
+
+with $V_0=Z_0/(Z_0+Z_s)$, $\alpha=\tfrac12\sqrt{\mu/\epsilon}\,\sigma$ and $u$ the unit step. The first term in the bracket is the wave going out, the second the one coming back. The current carries the same two terms with a minus sign between them, $I=(V^+-V^-)/Z_0$, because a wave travelling towards $-z$ carries its current backwards.
+
+Set $z=0$ and this is the staircase Task 6 inverts. Every other $z$ is a measurement no TDR can make, because the only place it can put its voltmeter is the generator.
+
+```{code-cell} ipython3
+# --- given: the same bounces, along the whole line this time ---------------
+alpha = 0.5*np.sqrt(mu_0/(er_soil*epsilon_0))*sigma_soil   # [1/m], eq:em-tline-gamma-approx
+Z0_line = np.sqrt(mu_0/(er_soil*epsilon_0))*G_geom         # the sigma -> 0 limit of your Z0
+c_line = c/np.sqrt(er_soil)
+r_s, r_L = (Z_s - Z0_line)/(Z_s + Z0_line), 1.0            # open far end, so r_L = +1
+V0 = Z0_line/(Z0_line + Z_s)
+
+z_line = np.linspace(0, L_probe, 161)
+t_line = np.linspace(-1e-9, 28e-9, 120)
+Tg, Zl = np.meshgrid(t_line, z_line, indexing="ij")
+
+Vzt = np.zeros_like(Tg)
+Izt = np.zeros_like(Tg)
+for m in range(30):
+    out = 2*m*L_probe + Zl                                 # distance travelled, going out
+    back = (2*m + 2)*L_probe - Zl                          # and the same bounce coming back
+    Vp = V0*(r_s*r_L)**m*np.exp(-alpha*out)*np.where(Tg >= out/c_line, 1.0, 0.0)
+    Vm = V0*r_L*(r_s*r_L)**m*np.exp(-alpha*back)*np.where(Tg >= back/c_line, 1.0, 0.0)
+    Vzt = Vzt + Vp + Vm
+    Izt = Izt + (Vp - Vm)/Z0_line
+
+fw.show_profiles(z_line, {"V(z,t)  [V]": Vzt, "Z0 I(z,t)  [V]": Izt*Z0_line}, t_line*1e9,
+                 value_name="t", unit=" ns", value_fmt="{:.1f}",
+                 xlabel="distance along the probe z [m]", ylabel="[V]",
+                 title="One step, bouncing between the generator and the open end. Press play")
+
+fw.show_records(t_line*1e9, {"$z=0$, at the generator": Vzt[:, 0],
+                             "$z=L/2$": Vzt[:, len(z_line)//2],
+                             "$z=L$, the open end": Vzt[:, -1]},
+                t_label="time after the step [ns]", y_label="voltage [V]", log_t=False,
+                title="The same wave, recorded at three places along the line")
+
+print(f"first level at the generator      = {V0:7.4f} V")
+print(f"peak voltage at the open end      = {Vzt[:, -1].max():7.4f} V"
+      f"   (2 V_0 exp(-alpha L) = {2*V0*np.exp(-alpha*L_probe):.4f} V)")
+print(f"largest current at the open end   = {np.abs(Izt[:, -1]).max():7.4f} A")
+```
+
+The open end holds the current at exactly zero at every instant, and pays for it by doubling the voltage, to 1.47 V against a 1 V source. The reflection from the generator is negative because 50 Ω against 167 Ω makes $r_s=-0.54$, which is what alternates the risers. The $z=0$ record is the only one of the three a TDR ever sees, and it is the trace Task 6 takes apart.
 
 ### Task 6 — read the soil off the staircase
 
