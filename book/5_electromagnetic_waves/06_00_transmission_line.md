@@ -139,15 +139,6 @@ with the boundary condition that $\phi$ is constant on $\mathcal{C}$, since each
 
 A TEM wave therefore exists only if a non-trivial solution of {eq}`eq:em-tline-laplace` with that boundary condition can be found. Once $\phi$ is known, the electric and magnetic fields follow, and solving the normalisation integral {eq}`eq:em-tline-normint` determines the characteristic impedance $Z_0$ of the line. With $Z_0$ and $Y_0$ known, the propagation properties of the line are fully determined.
 
-```{admonition} Why this result is worth the work
-:class: question
-
-{eq}`eq:em-tline-laplace` is the electrostatic problem of {doc}`../2_potential_fields/electrostatic_field/poisson_laplace`, in two dimensions, with the conductors as equipotentials. Two consequences follow, and both are used in the field.
-
-1. A single hollow conductor cannot carry a TEM wave. What does the uniqueness of the solution of the Laplace equation say about $\phi$ inside a region bounded by one equipotential? Why does a line therefore need at least two conductors?
-2. The same Laplace problem gives the capacitance per unit length $C'$ and the conductance per unit length $G'$ of the cross-section. If the medium filling the line has $\epsilon$ and $\sigma$, what is the ratio $G'/C'$, and why does the geometry cancel out of it?
-```
-
 ## The two-conductor transmission line
 
 To test soil in the field and retrieve information about its electrical properties in-situ, a three-conductor transmission line is often used. Some models use a two-conductor line, and that is the one described here. The line consists of two perfect conductors of length $L$. At $z=0$ it is excited by a source, and at $z=L$ it is terminated by a load of impedance $Z_L$.
@@ -202,15 +193,6 @@ $$
 $$ (eq:em-tline-loads)
 
 The matched load is the one that returns nothing. A line terminated in its own characteristic impedance behaves exactly like a line of infinite length, because the load absorbs the arriving wave on the same terms the line would have carried it onwards. The value of $\hat v^+$ is determined by connecting a source to the line, which is the next step.
-
-```{admonition} Read the three loads physically
-:class: question
-
-A line of length $L$ is short-circuited at the far end and is lossless, so $\gamma=j\omega/c_{\text{line}}$ and $Z_{\mathrm{in}}=jZ_0\tan(\omega L/c_{\text{line}})$.
-
-1. At which frequencies does the shorted line look like an open circuit from the input, and at which like a short? Express both in terms of $L$ measured in wavelengths.
-2. $Z_{\mathrm{in}}$ is purely imaginary. Where did the energy go, and what does the answer tell you about the time-averaged power flowing into a lossless line that reflects everything? Compare it with the evanescent field of {doc}`05_03_oblique_incidence`, which also carried $|r|=1$ and zero net power across the boundary.
-```
 
 ## Time domain reflectometry
 
@@ -300,14 +282,6 @@ so the first level is $Z_0/(Z_0+Z_s)=0.769$ V, each round trip takes 4.90 ns, an
 :alt: Voltage measured at the start of a 0.3 m open-circuited two-wire line driven by a unit step. The trace is a staircase whose treads are 4.9 nanoseconds wide and whose risers alternate in sign and shrink by a factor of about one half, settling towards 0.986 volt.
 
 The voltage measured at the start point of the line, $z=0$, as a function of time, from {eq}`eq:em-tline-transient`. The source sees $0.769$ V until the first echo returns after one round trip. Each tread is $2L/c=4.90$ ns wide and each riser is $-0.491$ times the one before, so the staircase converges on $0.986$ V. Two independent soil properties are written on this one trace: $\epsilon$ in the tread width, $\sigma$ in the riser ratio.
-```
-
-```{admonition} Three checks you can make on the figure without computing anything
-:class: question
-
-1. The risers alternate in sign. Which of $r_s$ and $r_L$ is negative here, and what physical mismatch does its sign record?
-2. Let $\sigma\to0$ with the line still open-circuited. Sum the series in {eq}`eq:em-tline-transient` with $r_L=1$ and show that the staircase converges to exactly $1$ V. Why must it, given that a lossless open line carries no steady current?
-3. The treads are 4.90 ns wide whatever the conductivity is, as long as $\omega\epsilon\gg\sigma$. Which factor in {eq}`eq:em-tline-transient` carries $\sigma$, and why does it leave the timing alone?
 ```
 
 ```{admonition} Where this goes next
