@@ -91,16 +91,26 @@ function drawGeo(thDeg){
                    stroke:&#x27;#b65e22&#x27;,&#x27;stroke-width&#x27;:3,&#x27;marker-end&#x27;:&#x27;url(#ar2)&#x27;});
     el(svg,&#x27;text&#x27;,{x:x0+150*Math.sin(tht)+8,y:yI+150*Math.cos(tht),fill:&#x27;#b65e22&#x27;,&#x27;font-size&#x27;:13}).textContent
       =`transmitted, θₜ = ${(tht*180/Math.PI).toFixed(1)}°`;
-  }else{                                          // the evanescent tail, to scale
+  }else{                      // a graph of amplitude against depth, not a ray
     const perLam=110;                             // pixels per free-space wavelength
+    const zmax=1.4;                               // how deep the graph reaches, in wavelengths
     const d=k.kappa&gt;0?1/k.kappa:9;                // 1/e depth in wavelengths
-    let p=&#x27;&#x27;; for(let i=0;i&lt;=80;i++){const z=i/80*1.6; p+=(i?&#x27;L&#x27;:&#x27;M&#x27;)+(x0+60+95*Math.exp(-k.kappa*z))+&#x27;,&#x27;+(yI+z*perLam);}
+    const xb=x0+60, yb=yI+zmax*perLam;            // the zero of the graph, and its foot
+    let p=&#x27;&#x27;; for(let i=0;i&lt;=80;i++){const z=i/80*zmax; p+=(i?&#x27;L&#x27;:&#x27;M&#x27;)+(xb+95*Math.exp(-k.kappa*z))+&#x27;,&#x27;+(yI+z*perLam);}
+    el(svg,&#x27;line&#x27;,{x1:xb,y1:yI,x2:xb,y2:yb,stroke:&#x27;#b65e22&#x27;,&#x27;stroke-width&#x27;:1.2});
     el(svg,&#x27;path&#x27;,{d:p,stroke:&#x27;#b65e22&#x27;,&#x27;stroke-width&#x27;:3,fill:&#x27;none&#x27;});
-    el(svg,&#x27;line&#x27;,{x1:x0+60,y1:yI,x2:x0+60,y2:yI+1.6*perLam,stroke:&#x27;#b65e22&#x27;,&#x27;stroke-width&#x27;:1,opacity:0.5});
-    el(svg,&#x27;line&#x27;,{x1:x0+60,y1:yI+d*perLam,x2:x0+155,y2:yI+d*perLam,stroke:&#x27;#b65e22&#x27;,&#x27;stroke-dasharray&#x27;:&#x27;4 3&#x27;});
-    el(svg,&#x27;text&#x27;,{x:x0+162,y:yI+d*perLam+4,fill:&#x27;#b65e22&#x27;,&#x27;font-size&#x27;:13}).textContent
-      =`1/e at ${d.toFixed(3)} free-space wavelengths`;
-    el(svg,&#x27;text&#x27;,{x:x0+60,y:yI+1.6*perLam+16,fill:&#x27;#b65e22&#x27;,&#x27;font-size&#x27;:13}).textContent=&#x27;no net power crosses&#x27;;
+    el(svg,&#x27;line&#x27;,{x1:xb,y1:yI-12,x2:xb+92,y2:yI-12,stroke:&#x27;#b65e22&#x27;,&#x27;stroke-width&#x27;:1.2,
+                   &#x27;marker-start&#x27;:&#x27;url(#ar2)&#x27;,&#x27;marker-end&#x27;:&#x27;url(#ar2)&#x27;});
+    el(svg,&#x27;text&#x27;,{x:xb+100,y:yI-8,fill:&#x27;#b65e22&#x27;,&#x27;font-size&#x27;:13}).textContent=&#x27;amplitude&#x27;;
+    el(svg,&#x27;text&#x27;,{x:xb-8,y:yb-4,fill:&#x27;#b65e22&#x27;,&#x27;font-size&#x27;:13,&#x27;text-anchor&#x27;:&#x27;end&#x27;}).textContent=&#x27;depth z&#x27;;
+    el(svg,&#x27;text&#x27;,{x:xb,y:yb+16,fill:&#x27;#b65e22&#x27;,&#x27;font-size&#x27;:13,&#x27;text-anchor&#x27;:&#x27;middle&#x27;}).textContent=&#x27;0&#x27;;
+    el(svg,&#x27;text&#x27;,{x:xb+22,y:yb+16,fill:&#x27;#b65e22&#x27;,&#x27;font-size&#x27;:13}).textContent=&#x27;no net power crosses&#x27;;
+    if(d&lt;=zmax){
+      el(svg,&#x27;line&#x27;,{x1:x0-10,y1:yI+d*perLam,x2:xb+95*Math.exp(-1),y2:yI+d*perLam,
+                     stroke:&#x27;#b65e22&#x27;,&#x27;stroke-dasharray&#x27;:&#x27;4 3&#x27;});
+      el(svg,&#x27;text&#x27;,{x:x0-16,y:yI+d*perLam+4,fill:&#x27;#b65e22&#x27;,&#x27;font-size&#x27;:13,&#x27;text-anchor&#x27;:&#x27;end&#x27;}).textContent
+        =`1/e at ${d.toFixed(3)} free-space wavelengths`;
+    }
   }
   el(svg,&#x27;text&#x27;,{x:10,y:22,&#x27;font-size&#x27;:14}).textContent=`medium 1, εᵣ = ${(n1*n1).toFixed(3).replace(/\.?0+$/,&#x27;&#x27;)}`;
   el(svg,&#x27;text&#x27;,{x:10,y:H-10,&#x27;font-size&#x27;:14}).textContent=`medium 2, εᵣ = ${(n2*n2).toFixed(3).replace(/\.?0+$/,&#x27;&#x27;)}`;

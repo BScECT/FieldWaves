@@ -91,16 +91,26 @@ function drawGeo(thDeg){
                    stroke:'#b65e22','stroke-width':3,'marker-end':'url(#ar2)'});
     el(svg,'text',{x:x0+150*Math.sin(tht)+8,y:yI+150*Math.cos(tht),fill:'#b65e22','font-size':13}).textContent
       =`transmitted, θₜ = ${(tht*180/Math.PI).toFixed(1)}°`;
-  }else{                                          // the evanescent tail, to scale
+  }else{                      // a graph of amplitude against depth, not a ray
     const perLam=110;                             // pixels per free-space wavelength
+    const zmax=1.4;                               // how deep the graph reaches, in wavelengths
     const d=k.kappa>0?1/k.kappa:9;                // 1/e depth in wavelengths
-    let p=''; for(let i=0;i<=80;i++){const z=i/80*1.6; p+=(i?'L':'M')+(x0+60+95*Math.exp(-k.kappa*z))+','+(yI+z*perLam);}
+    const xb=x0+60, yb=yI+zmax*perLam;            // the zero of the graph, and its foot
+    let p=''; for(let i=0;i<=80;i++){const z=i/80*zmax; p+=(i?'L':'M')+(xb+95*Math.exp(-k.kappa*z))+','+(yI+z*perLam);}
+    el(svg,'line',{x1:xb,y1:yI,x2:xb,y2:yb,stroke:'#b65e22','stroke-width':1.2});
     el(svg,'path',{d:p,stroke:'#b65e22','stroke-width':3,fill:'none'});
-    el(svg,'line',{x1:x0+60,y1:yI,x2:x0+60,y2:yI+1.6*perLam,stroke:'#b65e22','stroke-width':1,opacity:0.5});
-    el(svg,'line',{x1:x0+60,y1:yI+d*perLam,x2:x0+155,y2:yI+d*perLam,stroke:'#b65e22','stroke-dasharray':'4 3'});
-    el(svg,'text',{x:x0+162,y:yI+d*perLam+4,fill:'#b65e22','font-size':13}).textContent
-      =`1/e at ${d.toFixed(3)} free-space wavelengths`;
-    el(svg,'text',{x:x0+60,y:yI+1.6*perLam+16,fill:'#b65e22','font-size':13}).textContent='no net power crosses';
+    el(svg,'line',{x1:xb,y1:yI-12,x2:xb+92,y2:yI-12,stroke:'#b65e22','stroke-width':1.2,
+                   'marker-start':'url(#ar2)','marker-end':'url(#ar2)'});
+    el(svg,'text',{x:xb+100,y:yI-8,fill:'#b65e22','font-size':13}).textContent='amplitude';
+    el(svg,'text',{x:xb-8,y:yb-4,fill:'#b65e22','font-size':13,'text-anchor':'end'}).textContent='depth z';
+    el(svg,'text',{x:xb,y:yb+16,fill:'#b65e22','font-size':13,'text-anchor':'middle'}).textContent='0';
+    el(svg,'text',{x:xb+22,y:yb+16,fill:'#b65e22','font-size':13}).textContent='no net power crosses';
+    if(d<=zmax){
+      el(svg,'line',{x1:x0-10,y1:yI+d*perLam,x2:xb+95*Math.exp(-1),y2:yI+d*perLam,
+                     stroke:'#b65e22','stroke-dasharray':'4 3'});
+      el(svg,'text',{x:x0-16,y:yI+d*perLam+4,fill:'#b65e22','font-size':13,'text-anchor':'end'}).textContent
+        =`1/e at ${d.toFixed(3)} free-space wavelengths`;
+    }
   }
   el(svg,'text',{x:10,y:22,'font-size':14}).textContent=`medium 1, εᵣ = ${(n1*n1).toFixed(3).replace(/\.?0+$/,'')}`;
   el(svg,'text',{x:10,y:H-10,'font-size':14}).textContent=`medium 2, εᵣ = ${(n2*n2).toFixed(3).replace(/\.?0+$/,'')}`;

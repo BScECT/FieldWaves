@@ -38,11 +38,18 @@ def critical():
     ax.add_patch(Arc((0, 0), 2.0, 2.0, theta1=180, theta2=180 + 40, color=GREY, lw=1.0))
     ax.text(-1.05, -0.62, r"$\theta_i$", fontsize=12, color=GREY)
 
-    zz = np.linspace(0, 2.2, 240)                          # the evanescent tail
-    ax.plot([1.3, 1.3], [0, 2.2], color=GREY, lw=0.8, alpha=0.5)
+    # a graph, not a ray: amplitude runs to the right, depth runs down
+    zz = np.linspace(0, 2.2, 240)
+    ax.plot([1.3, 1.3], [0, 2.3], color=GREY, lw=1.1)       # the zero of that graph
     ax.plot(1.3 + 1.6 * np.exp(-1.9 * zz), zz, color=RED, lw=2.0)
     ax.fill_betweenx(zz, 1.3, 1.3 + 1.6 * np.exp(-1.9 * zz), color=RED, alpha=0.12)
-    ax.text(2.35, 0.75, r"$|E|\propto e^{-\kappa z}$", color=RED, fontsize=12)
+    ax.annotate("", (2.52, 0.14), (1.3, 0.14),
+                arrowprops=dict(arrowstyle="<|-|>", color=RED, lw=1.1, shrinkA=0, shrinkB=0))
+    ax.text(2.62, 0.21, "amplitude", color=RED, fontsize=9.5)
+    ax.text(1.30, 2.52, "0", color=GREY, fontsize=9.5, ha="center")
+    ax.text(1.14, 1.15, "depth $z$", color=GREY, fontsize=9.5,
+            rotation=-90, ha="center", va="center")
+    ax.text(1.72, 1.62, r"$|E|\propto e^{-\kappa z}$", color=RED, fontsize=12)
     ray(ax, (-3.2, 0.42), (-1.4, 0.42), color=RED, lw=1.6)
     ax.text(-3.2, 0.86, "power runs along the\nboundary, not across it",
             color=RED, fontsize=9.5)

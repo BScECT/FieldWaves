@@ -93,7 +93,7 @@ which is Snell's law as {doc}`../05_03_oblique_incidence` derives it. The vertic
 :name: fig-lab4-critical
 :width: 92%
 
-The model of this part. A plane wave inside the clay meets the sand beneath it. Above the critical angle the field in the sand no longer propagates downward: it decays.
+The model of this part. A plane wave inside the clay meets the sand beneath it, polarised with $\vec E=E_y\hat y$, out of the page. Above the critical angle the field in the sand no longer propagates downward: it decays. The orange curve on the right is a graph rather than a ray. Depth runs down its axis, and the width of the shaded band is $|E|$ at that depth.
 ```
 
 Explore it before you compute it. Move the angle, change the pair of media, and watch what happens to $k_{z2}$ and to the field below the boundary. Then build the same calculation yourself in the cells that follow.
@@ -107,6 +107,8 @@ Explore it before you compute it. Move the angle, change the pair of media, and 
 Both roots of $k_z^2=k^2-k_x^2$ solve the wave equation. Only one of them is a field. With the book's $e^{+j\omega t}$ and a depth factor $e^{-jk_zz}$, write down which sign of $\operatorname{Im}k_z$ makes the field grow without limit as $z$ increases, and reject it.
 
 **Predict** before running. Sweep the angle from zero. The quantity under the root in medium 2 is $(n_2k_0)^2-(n_1k_0\sin\theta_i)^2$. At what angle does it reach zero? Past that angle, what has happened to the transmitted wave, and what must $|r|$ therefore be?
+
+The first curve the cell draws is the one the activity above already drew for you, for the same pair of media. That is the point: it is your answer key. Choose the wrong root and your $|r|$ leaves 1 past the critical angle while the activity's stays on it.
 
 ```{code-cell} ipython3
 er1, er2 = 9.0, 3.0                      # wet clay over dry sand
