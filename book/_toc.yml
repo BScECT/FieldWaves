@@ -158,10 +158,12 @@ parts:
         - file: 5_electromagnetic_waves/05_06_practice.md
       # Multilayer development is deferred.
       # - file: 5_electromagnetic_waves/05_02_multilayer_frequency_response.md
+      - file: 5_electromagnetic_waves/06_00_transmission_line.md
     - file: 5_electromagnetic_waves/labs/lab_em_waves_solutions.md
     - file: 5_electromagnetic_waves/labs/lab2_em_waves_solutions.md
     # - file: 5_electromagnetic_waves/labs/lab2_em_waves_quiz.md
     - file: 5_electromagnetic_waves/labs/lab3_em_waves_solutions.md
+    - file: 5_electromagnetic_waves/labs/lab4_em_computer_lab.md
     # - file: 5_electromagnetic_waves/labs/lab3_em_waves_quiz.md
   - caption: Miscellaneous
     chapters:
