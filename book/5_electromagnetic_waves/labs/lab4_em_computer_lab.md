@@ -379,6 +379,14 @@ The square roots carry the soil. The factor $\ln(d/a)/\pi$ carries the probe, an
 The model of this part. A generator of impedance $Z_s$ launches a step into a probe of length $L$, made of two rods of radius $a$ a distance $d$ apart, open at the far end. Everything the soil does enters through $\gamma$ and $Z_0$; everything the probe does enters through $\ln(d/a)/\pi$.
 ```
 
+The same probe in motion, before any of it becomes code.
+
+```{video} figures/transmission_line.mp4
+:width: 90%
+```
+
+Four scenes, about a minute. First the field pattern in the cross-section, $\boldsymbol{E}$ across the gap and $\boldsymbol{H}$ around each rod, the shape that $\ln(d/a)/\pi$ comes from. Then the step travelling down the rods, with $V(z,t)$ and $Z_0I(z,t)$ drawn underneath one on top of the other, because the line holds them at the fixed ratio $V/I=Z_0$. Then the open end, where the returning wave cancels the current and doubles the voltage. Last the staircase building itself at the generator, one tread per round trip.
+
 Move the sliders before you write any code. Watch what the conductivity does to the risers and what the permittivity does to the treads, and find the setting at which the multiples disappear altogether.
 
 ```{raw} html
