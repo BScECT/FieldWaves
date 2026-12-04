@@ -23,7 +23,7 @@ from matplotlib.colors import TwoSlopeNorm
 import plotly.graph_objects as go
 
 __all__ = [
-    "show_profiles", "show_records", "show_map",
+    "show_profiles", "show_records", "show_map", "table", "values",
     "check", "check_close", "check_abs", "check_scalar",
 ]
 
@@ -225,6 +225,35 @@ def show_map(x, y, frames, values, *, value_name="t", value_fmt="{:.3g}", unit="
                               dict(label="\u275a\u275a", method="animate",
                                    args=[[None], still])])])
     fig.show()
+
+
+def _cell(v, fmt):
+    return v if isinstance(v, str) else fmt.format(v)
+
+
+def table(headers, rows, fmt="{:.4g}", width=13):
+    """An aligned table of numbers. ``rows`` is a list of sequences.
+
+    Saves every lab page the f-string padding that a printed table otherwise
+    costs. Strings pass through untouched, numbers go through ``fmt``. Each
+    column is widened to fit its own longest entry, so a long header never
+    runs into the column beside it.
+    """
+    cells = [[_cell(v, fmt) for v in r] for r in rows]
+    w = []
+    for k, h in enumerate(headers):
+        longest = max([len(str(h))] + [len(r[k]) for r in cells if k < len(r)])
+        w.append(max(width, longest + 2))
+    print("".join(f"{str(h):>{w[k]}}" for k, h in enumerate(headers)))
+    for r in cells:
+        print("".join(f"{v:>{w[k]}}" for k, v in enumerate(r)))
+
+
+def values(mapping, fmt="{:.4g}", unit=""):
+    """One ``name = value`` per line, with the names aligned."""
+    w = max(len(k) for k in mapping)
+    for k, v in mapping.items():
+        print(f"{k:<{w}}  {_cell(v, fmt)}{unit}")
 
 
 def check(label: str, ok: bool, hint: str = "") -> None:
